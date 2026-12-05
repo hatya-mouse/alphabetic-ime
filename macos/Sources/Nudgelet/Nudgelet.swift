@@ -1,8 +1,7 @@
-// The Swift Programming Language
-// https://docs.swift.org/swift-book
+import Foundation
 
 @main
-struct macos {
+struct Nudgelet {
     static func main() {
         print("Hello, world!")
     }
