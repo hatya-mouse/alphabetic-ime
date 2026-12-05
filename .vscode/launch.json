@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:nudgelet}/macos",
+            "name": "Debug macos (macos)",
+            "target": "macos",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug macos (macos)"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:nudgelet}/macos",
+            "name": "Release macos (macos)",
+            "target": "macos",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release macos (macos)"
+        }
+    ]
+}
