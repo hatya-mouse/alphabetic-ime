@@ -1,8 +1,10 @@
 use engine::{ConfiguredRanker, Engine, Provider};
 use providers::DictionaryProvider;
-use rankers::EmptyRanker;
+use rankers::FrequencyRanker;
 
 const WORD_LIST: &'static str = include_str!("../../../../data/generated/en_US.txt");
+const OANC_WORD_FREQUENCIES: &str =
+    include_str!("../../../../data/generated/oanc_wordfreq_written.csv");
 
 /// Suggester is a struct that provides suggestions based on a given word list.
 pub struct Suggester {
@@ -14,8 +16,10 @@ impl Suggester {
     pub fn new() -> anyhow::Result<Self> {
         let providers: Vec<Box<dyn Provider>> = vec![Box::new(DictionaryProvider::new(WORD_LIST)?)];
 
-        let rankers: Vec<ConfiguredRanker> =
-            vec![ConfiguredRanker::new(EmptyRanker::default(), 1.0)];
+        let rankers: Vec<ConfiguredRanker> = vec![ConfiguredRanker::new(
+            FrequencyRanker::new(OANC_WORD_FREQUENCIES)?,
+            1.0,
+        )];
 
         Ok(Self {
             engine: Engine::new(providers, rankers),
@@ -25,5 +29,10 @@ impl Suggester {
     /// Suggests words based on the input string.
     pub fn suggest(&self, input: &str) -> Vec<String> {
         self.engine.suggest(input)
+    }
+
+    /// Suggests words based on the input string, returning a vector of tuples containing the suggested word and its score.
+    pub fn suggest_with_scores(&self, input: &str) -> Vec<(String, f64)> {
+        self.engine.suggest_with_scores(input)
     }
 }
