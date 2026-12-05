@@ -1,5 +1,10 @@
 use crate::Ranker;
 
+/// A struct that holds the context of the input.
+pub struct InputContext {
+    pub preceding_words: Vec<String>,
+}
+
 /// A struct to represent a candidate suggestion.
 pub struct Candidate {
     pub word: String,

@@ -1,12 +1,16 @@
-use crate::{Candidate, ConfiguredRanker, Engine, engine::ScoreAccumulator};
+use crate::{Candidate, ConfiguredRanker, Engine, InputContext, engine::ScoreAccumulator};
 
 impl Engine {
-    pub(super) fn sorted_candidates(&self, input: &str) -> Vec<(Candidate, f64)> {
+    pub(super) fn sorted_candidates(
+        &self,
+        ctx: &InputContext,
+        input: &str,
+    ) -> Vec<(Candidate, f64)> {
         // Generate candidates from all providers
         let mut candidates: Vec<Candidate> = self
             .providers
             .iter()
-            .flat_map(|provider| provider.suggest(input))
+            .flat_map(|provider| provider.suggest(ctx, input))
             .collect();
 
         // Rank candidates using the configured rankers
@@ -16,7 +20,7 @@ impl Engine {
 
         for configured_ranker in &self.rankers {
             let ConfiguredRanker { ranker, weight } = configured_ranker;
-            let scores = ranker.score(&candidates);
+            let scores = ranker.score(ctx, &candidates);
 
             assert_eq!(
                 scores.len(),

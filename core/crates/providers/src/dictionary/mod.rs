@@ -1,7 +1,7 @@
 mod trie;
 
 use crate::dictionary::trie::Trie;
-use engine::{Candidate, Provider};
+use engine::{Candidate, InputContext, Provider};
 
 /// Provides suggestions based on a word list.
 pub struct DictionaryProvider {
@@ -19,7 +19,7 @@ impl DictionaryProvider {
 
 impl Provider for DictionaryProvider {
     /// Suggests words in the dictionary starting with the given input.
-    fn suggest(&self, input: &str) -> Vec<Candidate> {
+    fn suggest(&self, _ctx: &InputContext, input: &str) -> Vec<Candidate> {
         self.dictionary
             .get_words_with_prefix(input)
             .into_iter()

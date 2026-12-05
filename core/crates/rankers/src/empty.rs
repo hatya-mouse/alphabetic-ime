@@ -1,4 +1,4 @@
-use engine::Ranker;
+use engine::{InputContext, Ranker};
 
 pub struct EmptyRanker;
 
@@ -9,7 +9,7 @@ impl Default for EmptyRanker {
 }
 
 impl Ranker for EmptyRanker {
-    fn score(&self, candidate: &[engine::Candidate]) -> Vec<Option<f64>> {
-        candidate.iter().map(|_| Some(1.0)).collect()
+    fn score(&self, _ctx: &InputContext, candidates: &[engine::Candidate]) -> Vec<Option<f64>> {
+        candidates.iter().map(|_| Some(1.0)).collect()
     }
 }

@@ -6,4 +6,5 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.105"
 engine = { path = "../engine" }
+serde = "1.0.229"
 serde_json = "1.0.154"

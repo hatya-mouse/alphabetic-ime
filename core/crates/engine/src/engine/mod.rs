@@ -1,7 +1,7 @@
 mod accumulator;
 mod sorter;
 
-use crate::{ConfiguredRanker, Provider, engine::accumulator::ScoreAccumulator};
+use crate::{ConfiguredRanker, InputContext, Provider, engine::accumulator::ScoreAccumulator};
 
 /// Generates sorted suggestions from given providers and rankers.
 pub struct Engine {
@@ -18,17 +18,17 @@ impl Engine {
     }
 
     /// Generates suggestions for the given input, returning a list of candidate words and their scores.
-    pub fn suggest_with_scores(&self, input: &str) -> Vec<(String, f64)> {
+    pub fn suggest_with_scores(&self, ctx: &InputContext, input: &str) -> Vec<(String, f64)> {
         // Return the sorted candidate words and their scores
-        self.sorted_candidates(input)
+        self.sorted_candidates(ctx, input)
             .into_iter()
             .map(|(candidate, score)| (candidate.word, score))
             .collect()
     }
 
     /// Generates suggestions for the given input.
-    pub fn suggest(&self, input: &str) -> Vec<String> {
-        self.sorted_candidates(input)
+    pub fn suggest(&self, ctx: &InputContext, input: &str) -> Vec<String> {
+        self.sorted_candidates(ctx, input)
             .into_iter()
             .map(|(candidate, _)| candidate.word)
             .collect()

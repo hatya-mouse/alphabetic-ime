@@ -1,7 +1,7 @@
 mod csv;
 
 use crate::frequency::csv::parse_frequencies;
-use engine::{Candidate, Ranker};
+use engine::{Candidate, InputContext, Ranker};
 use std::collections::HashMap;
 
 /// Scores candidates by their frequency in the OANC written corpus.
@@ -24,7 +24,7 @@ impl FrequencyRanker {
 }
 
 impl Ranker for FrequencyRanker {
-    fn score(&self, candidates: &[Candidate]) -> Vec<Option<f64>> {
+    fn score(&self, _ctx: &InputContext, candidates: &[Candidate]) -> Vec<Option<f64>> {
         candidates
             .iter()
             .map(|candidate| {
