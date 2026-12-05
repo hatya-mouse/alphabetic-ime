@@ -1,3 +1,5 @@
+use crate::Candidate;
+
 pub trait Ranker {
     fn score(&self, candidate: &Candidate) -> f64;
 }
