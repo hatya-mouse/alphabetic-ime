@@ -20,7 +20,10 @@ pub struct ConfiguredRanker {
 
 impl ConfiguredRanker {
     /// Creates a new `ConfiguredRanker` instance with the given ranker and weight.
-    pub fn new(ranker: Box<dyn Ranker>, weight: f64) -> Self {
-        Self { ranker, weight }
+    pub fn new(ranker: impl Ranker + 'static, weight: f64) -> Self {
+        Self {
+            ranker: Box::new(ranker),
+            weight,
+        }
     }
 }
