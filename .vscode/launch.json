@@ -5,20 +5,20 @@
             "request": "launch",
             "args": [],
             "cwd": "${workspaceFolder:nudgelet}/macos",
-            "name": "Debug macos (macos)",
-            "target": "macos",
+            "name": "Debug Nudgelet (macos)",
+            "target": "Nudgelet",
             "configuration": "debug",
-            "preLaunchTask": "swift: Build Debug macos (macos)"
+            "preLaunchTask": "swift: Build Debug Nudgelet (macos)"
         },
         {
             "type": "swift",
             "request": "launch",
             "args": [],
             "cwd": "${workspaceFolder:nudgelet}/macos",
-            "name": "Release macos (macos)",
-            "target": "macos",
+            "name": "Release Nudgelet (macos)",
+            "target": "Nudgelet",
             "configuration": "release",
-            "preLaunchTask": "swift: Build Release macos (macos)"
+            "preLaunchTask": "swift: Build Release Nudgelet (macos)"
         }
     ]
 }
