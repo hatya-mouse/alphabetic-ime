@@ -5,7 +5,7 @@ import InputMethodKit
 struct Nudgelet {
     static func main() {
         // Get the connection name from the Info.plist and create an IMKServer instance
-        let connection = Bundle.main.infoDictionary?["inputMethodConnectionName"] as? String
+        let connection = Bundle.main.infoDictionary?["InputMethodConnectionName"] as? String
         guard
             let server = IMKServer(name: connection, bundleIdentifier: Bundle.main.bundleIdentifier)
         else {
