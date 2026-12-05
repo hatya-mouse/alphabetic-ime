@@ -1,3 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/model", "crates/providers", "crates/rankers"]
+members = [
+    "crates/core",
+    "crates/model",
+    "crates/providers",
+    "crates/rankers",
+    "crates/suggest",
+]

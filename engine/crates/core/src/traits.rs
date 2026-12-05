@@ -1,7 +1,7 @@
 use crate::Candidate;
 
 pub trait Ranker {
-    fn score(&self, candidate: &Candidate) -> f64;
+    fn score(&self, candidate: &[Candidate]) -> Vec<Option<f64>>;
 }
 
 pub trait Provider {
