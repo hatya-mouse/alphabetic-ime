@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>ja</string>
+    <key>CFBundleExecutable</key>
+    <string>Nudgelet</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.hacha.inputmethod.nudgelet</string>
+    <key>CFBundleName</key>
+    <string>Nudgelet</string>
+    <key>CFBundleDisplayName</key>
+    <string>Nudgelet</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleVersion</key>
+    <string>0.1.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>InputMethodConnectionName</key>
+    <string>Nudgelet_Connection</string>
+    <key>InputMethodServerControllerClass</key>
+    <string>NudgeletInputController</string>
+    <key>TISIntendedLanguage</key>
+    <string>en</string>
+    <key>tsInputModeListKey</key>
+    <dict>
+        <key>com.hacha.inputmethod.nudgelet.Latin</key>
+        <dict>
+            <key>TISInputSourceID</key>
+            <string>com.hacha.inputmethod.nudgelet.Latin</string>
+            <key>TISIntendedLanguage</key>
+            <string>en</string>
+            <key>tsInputModeIsVisibleKey</key>
+            <true/>
+            <key>tsInputModePrimaryInScriptKey</key>
+            <true/>
+            <key>tsInputModeScriptKey</key>
+            <string>smRoman</string>
+        </dict>
+    </dict>
+    <key>tsVisibleInputModeOrderedArrayKey</key>
+    <array><string>com.hacha.inputmethod.nudgelet.Latin</string></array>
+    <key>tsInputMethodCharacterRepertoireKey</key>
+    <string>Latn</string>
+</dict>
+</plist>
