@@ -1,9 +1,8 @@
 mod csv;
 
+use crate::frequency::csv::parse_frequencies;
 use engine::{Candidate, Ranker};
 use std::collections::HashMap;
-
-use crate::frequency::csv::parse_frequencies;
 
 /// Scores candidates by their frequency in the OANC written corpus.
 pub struct FrequencyRanker {

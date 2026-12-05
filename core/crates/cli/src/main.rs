@@ -6,9 +6,9 @@ fn main() {
 
     loop {
         let prefix = Text::new("Enter the prefix").prompt().unwrap();
-        let suggestions = suggester.suggest(&prefix);
-        for suggestion in suggestions {
-            println!("{}", suggestion);
+        let suggestions = suggester.suggest_with_scores(&prefix);
+        for (suggestion, score) in suggestions {
+            println!("{:1.6}: {}", score, suggestion);
         }
     }
 }
