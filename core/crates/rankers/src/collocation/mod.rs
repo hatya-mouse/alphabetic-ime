@@ -1,4 +1,5 @@
 mod dictionary;
+mod load_json;
 
 use crate::collocation::dictionary::CollocationDictionary;
 use engine::{Candidate, InputContext, Ranker};
@@ -33,16 +34,17 @@ impl CollocationRanker {
         for entry in entries {
             for relations in entry.relations.values() {
                 for collocation in relations {
-                    if ctx
+                    let distance = ctx
                         .preceding_words
                         .iter()
-                        .any(|word| word.eq_ignore_ascii_case(&collocation.lemma))
-                    {
-                        best_score = Some(
-                            best_score
-                                .unwrap_or(f64::NEG_INFINITY)
-                                .max(collocation.normalized_score()),
-                        );
+                        .rev()
+                        .position(|word| word.eq_ignore_ascii_case(&collocation.lemma));
+
+                    if let Some(distance) = distance {
+                        let distance_factor = 1.0 / (1.0 + distance as f64);
+                        let score = collocation.normalized_score() * distance_factor;
+
+                        best_score = Some(best_score.unwrap_or(f64::NEG_INFINITY).max(score));
                     }
                 }
             }

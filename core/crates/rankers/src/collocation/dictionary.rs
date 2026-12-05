@@ -1,17 +1,14 @@
-use anyhow::Context;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::collections::HashMap;
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize)]
 pub(super) struct CollocationDictionary {
     pub entries: HashMap<String, Vec<CollocationEntry>>,
 }
 
 impl CollocationDictionary {
     pub(super) fn from_json(json_data: &str) -> anyhow::Result<Self> {
-        let dictionary: CollocationDictionary = serde_json::from_str(json_data)
-            .with_context(|| "failed to parse collocation dictionary JSON".to_owned())?;
-        Ok(dictionary)
+        super::load_json::from_json(json_data)
     }
 
     pub(super) fn get_entry(&self, lemma: &str) -> Option<&Vec<CollocationEntry>> {
@@ -19,14 +16,14 @@ impl CollocationDictionary {
     }
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize)]
 pub(super) struct CollocationEntry {
     pub pos: PartOfSpeech,
     pub freq: u64,
     pub relations: HashMap<Relation, Vec<Collocation>>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize)]
 pub(super) struct Collocation {
     pub lemma: String,
     pub joint_count: u64,
@@ -40,7 +37,7 @@ impl Collocation {
     }
 }
 
-#[derive(Hash, Eq, PartialEq, Clone, Copy, Deserialize, Serialize)]
+#[derive(Hash, Eq, PartialEq, Clone, Copy, Deserialize)]
 pub(super) enum PartOfSpeech {
     #[serde(rename = "NOUN")]
     Noun,
@@ -52,7 +49,7 @@ pub(super) enum PartOfSpeech {
     Adverb,
 }
 
-#[derive(Hash, Eq, PartialEq, Clone, Copy, Deserialize, Serialize)]
+#[derive(Hash, Eq, PartialEq, Clone, Copy, Deserialize)]
 pub(super) enum Relation {
     #[serde(rename = "adj")]
     Adj,

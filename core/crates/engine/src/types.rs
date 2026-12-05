@@ -5,6 +5,21 @@ pub struct InputContext {
     pub preceding_words: Vec<String>,
 }
 
+impl Default for InputContext {
+    fn default() -> Self {
+        Self {
+            preceding_words: Vec::new(),
+        }
+    }
+}
+
+impl InputContext {
+    /// Adds a preceding word to the context.
+    pub fn push_preceding_word(&mut self, word: String) {
+        self.preceding_words.push(word);
+    }
+}
+
 /// A struct to represent a candidate suggestion.
 pub struct Candidate {
     pub word: String,
