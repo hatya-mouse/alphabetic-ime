@@ -1,3 +1,5 @@
 mod ranker;
+mod types;
 
-pub use ranker::Ranker;
+pub use ranker::{Provider, Ranker};
+pub use types::Candidate;
