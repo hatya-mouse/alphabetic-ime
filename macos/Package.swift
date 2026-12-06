@@ -12,7 +12,6 @@ let package = Package(
         .executableTarget(
             name: "Nudgelet",
             dependencies: ["NudgeletSuggest"],
-            exclude: ["../../Resources/Info.plist"],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency")
             ],
@@ -21,7 +20,7 @@ let package = Package(
                     "-Xlinker", "-sectcreate",
                     "-Xlinker", "__TEXT",
                     "-Xlinker", "__info_plist",
-                    "-Xlinker", "Resources/Info.plist",
+                    "-Xlinker", "Info.plist",
                     "-LLibs",
                 ]),
                 .linkedLibrary("nudgelet_suggest"),
