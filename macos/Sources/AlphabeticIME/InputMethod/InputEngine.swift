@@ -122,10 +122,11 @@ final class InputEngine {
 
             // Return the selected candidate for commit
             var word = candidates[selectedIndex].word
-            // Replace the prefix of the candidate with the actual prefix typed by the user
-            let startIndex = word.startIndex
-            let endIndex = word.index(word.startIndex, offsetBy: prefix.count)
-            word.replaceSubrange(startIndex..<endIndex, with: prefix)
+            word = zip(word, prefix).map { wordChar, prefixChar in
+                prefixChar.isUppercase
+                    ? wordChar.uppercased()
+                    : wordChar.lowercased()
+            }.joined()
 
             // Commit with the modified word
             reset()
