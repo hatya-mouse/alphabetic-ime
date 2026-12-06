@@ -122,11 +122,12 @@ final class InputEngine {
 
             // Return the selected candidate for commit
             var word = candidates[selectedIndex].word
-            word = zip(word, prefix).map { wordChar, prefixChar in
+            let adjustedPrefix = zip(word, prefix).map { wordChar, prefixChar in
                 prefixChar.isUppercase
                     ? wordChar.uppercased()
                     : wordChar.lowercased()
             }.joined()
+            word = adjustedPrefix + word.dropFirst(prefix.count)
 
             // Commit with the modified word
             reset()
