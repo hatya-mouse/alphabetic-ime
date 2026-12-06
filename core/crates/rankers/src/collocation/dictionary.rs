@@ -18,15 +18,15 @@ impl CollocationDictionary {
 
 #[derive(Deserialize)]
 pub(super) struct CollocationEntry {
-    pub pos: PartOfSpeech,
-    pub freq: u64,
+    // pub pos: PartOfSpeech,
+    // pub freq: u64,
     pub relations: HashMap<Relation, Vec<Collocation>>,
 }
 
 #[derive(Deserialize)]
 pub(super) struct Collocation {
     pub lemma: String,
-    pub joint_count: u64,
+    // pub joint_count: u64,
     pub log_dice: f64,
 }
 

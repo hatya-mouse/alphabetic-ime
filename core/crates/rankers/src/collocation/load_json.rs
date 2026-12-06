@@ -13,7 +13,7 @@ struct RawDictionary {
 
 #[derive(Deserialize)]
 struct RawEntry {
-    freq: u64,
+    // freq: u64,
     #[serde(flatten)]
     relations: HashMap<Relation, Vec<(String, u64, f64)>>,
 }
@@ -28,9 +28,9 @@ pub(super) fn from_json(json_data: &str) -> anyhow::Result<CollocationDictionary
         .map(|(lemma, parts_of_speech)| {
             let entries = parts_of_speech
                 .into_iter()
-                .map(|(pos, raw_entry)| CollocationEntry {
-                    pos,
-                    freq: raw_entry.freq,
+                .map(|(_pos, raw_entry)| CollocationEntry {
+                    // pos,
+                    // freq: raw_entry.freq,
                     relations: raw_entry
                         .relations
                         .into_iter()
@@ -39,9 +39,9 @@ pub(super) fn from_json(json_data: &str) -> anyhow::Result<CollocationDictionary
                                 relation,
                                 collocations
                                     .into_iter()
-                                    .map(|(lemma, joint_count, log_dice)| Collocation {
+                                    .map(|(lemma, _joint_count, log_dice)| Collocation {
                                         lemma,
-                                        joint_count,
+                                        // joint_count,
                                         log_dice,
                                     })
                                     .collect(),
