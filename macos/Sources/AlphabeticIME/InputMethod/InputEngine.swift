@@ -117,7 +117,7 @@ final class InputEngine {
                 let prefix = self.prefix
                 reset()
                 clearPrecedingWords()
-                return .escape(prefix)
+                return .escapeAndPass(prefix)
             }
 
             // Return the selected candidate for commit
@@ -157,6 +157,7 @@ final class InputEngine {
         let isAlphanumeric =
             characters.range(of: "[^a-zA-Z0-9]", options: .regularExpression) == nil
 
+        selectedIndex = 0
         if isAlphanumeric && !isSilenced {
             // Add the key to the prefix and update the candidate list
             prefix += characters
@@ -168,6 +169,14 @@ final class InputEngine {
             clearPrecedingWords()
             return .escape(prefix + characters)
         }
+    }
+
+    func commit() -> String {
+        lock.lock()
+        defer { lock.unlock() }
+        let prefix = self.prefix
+        reset()
+        return prefix
     }
 
     func reset() {

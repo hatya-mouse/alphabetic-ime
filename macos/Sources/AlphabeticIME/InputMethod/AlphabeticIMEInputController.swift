@@ -171,4 +171,21 @@ final class AlphabticIMEInputController: IMKInputController {
             window?.hide()
         }
     }
+
+    override func commitComposition(_ sender: Any!) {
+        guard let client = sender as? IMKTextInput else {
+            return
+        }
+
+        // Commit the current composition and insert the text into the client
+        let text = engine?.commit()
+        client.insertText(
+            text,
+            replacementRange: NSRange(location: NSNotFound, length: 0))
+        if let window = self.candidateWindow {
+            MainActor.assumeIsolated {
+                window.hide()
+            }
+        }
+    }
 }
