@@ -50,12 +50,25 @@ final class InputEngine {
         lock.lock()
         defer { lock.unlock() }
 
-        // Only handle key down events without modifier keys
-        if !event.modifierFlags
-            .intersection([.command, .control, .option, .function])
-            .isEmpty
-        {
-            return .ignored
+        // Pass modifier shortcuts to the client after ending the current composition
+        let ignoredModifiers: NSEvent.ModifierFlags = [
+            .command,
+            .control,
+            .option,
+            .function,
+        ]
+
+        if !event.modifierFlags.intersection(ignoredModifiers).isEmpty {
+            guard !prefix.isEmpty else {
+                return .ignored
+            }
+
+            let prefix = self.prefix
+            reset()
+            clearPrecedingWords()
+            isSilenced = false
+
+            return .escapeAndPass(prefix)
         }
 
         switch event.keyCode {
@@ -169,7 +182,7 @@ final class InputEngine {
 
     private func showCandidateAction() -> InputAction {
         if prefix.isEmpty {
-            return .escape("")
+            return .update(CandidateUpdate(prefix: "", candidates: []))
         }
 
         candidates = (try? suggester.suggest(prefix: prefix, precedingWords: precedingWords)) ?? []
