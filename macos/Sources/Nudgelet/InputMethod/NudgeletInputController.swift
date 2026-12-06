@@ -2,9 +2,39 @@ import AppKit
 import Carbon
 import InputMethodKit
 
+@MainActor
+private final class CandidateWindow {
+    private let candidates: IMKCandidates
+
+    init(server: IMKServer) {
+        candidates = IMKCandidates(
+            server: server,
+            panelType: kIMKSingleColumnScrollingCandidatePanel
+        )
+        candidates.setAttributes([
+            IMKCandidatesSendServerKeyEventFirst: true
+        ])
+    }
+
+    func show(_ words: [String]) {
+        guard !words.isEmpty else {
+            hide()
+            return
+        }
+
+        candidates.setCandidateData(words)
+        candidates.show(kIMKLocateCandidatesBelowHint)
+    }
+
+    func hide() {
+        candidates.hide()
+    }
+}
+
 @objc(NudgeletInputController)
 final class NudgeletInputController: IMKInputController {
     private var engine: InputEngine?
+    private var candidateWindow: CandidateWindow?
 
     override init!(
         server: IMKServer!,
@@ -17,10 +47,20 @@ final class NudgeletInputController: IMKInputController {
             client: inputClient
         )
 
+        // The controller is created on InputMethodKit's main event thread.
+        nonisolated(unsafe) let inputServer = server!
+        let candidateWindow = MainActor.assumeIsolated {
+            CandidateWindow(server: inputServer)
+        }
+        self.candidateWindow = candidateWindow
+
+        DebugLog.write("[Nudgelet] InputController initialized")
+
         do {
             engine = try InputEngine()
+            DebugLog.write("[Nudgelet] InputEngine initialized")
         } catch {
-            NSLog("Failed to initialize InputEngine: %@", "\(error)")
+            DebugLog.write("[Nudgelet] InputEngine initialization failed: \(error)")
         }
     }
 
@@ -32,13 +72,14 @@ final class NudgeletInputController: IMKInputController {
         _ event: NSEvent!,
         client sender: Any!
     ) -> Bool {
+        DebugLog.write("[Nudgelet] handle called: keyCode=%d \(event.keyCode)")
+
         guard let event,
             let engine
         else {
             return false
         }
 
-        // Command / Control / Option は通常のショートカットとして扱う
         if !event.modifierFlags
             .intersection([.command, .control, .option])
             .isEmpty
@@ -46,15 +87,38 @@ final class NudgeletInputController: IMKInputController {
             return false
         }
 
-        let isBackspace = event.keyCode == UInt16(kVK_Delete)
-
-        guard isBackspace || event.characters != nil else {
+        guard event.keyCode == UInt16(kVK_Delete) || event.characters != nil else {
             return false
+        }
+
+        if event.keyCode == UInt16(kVK_Space) {
+            guard let client = sender as? IMKTextInput else {
+                return false
+            }
+
+            let text = engine.currentPrefix
+
+            client.insertText(
+                text,
+                replacementRange: NSRange(
+                    location: NSNotFound,
+                    length: 0
+                )
+            )
+
+            engine.reset()
+
+            let window = self.candidateWindow
+            MainActor.assumeIsolated {
+                window?.hide()
+            }
+
+            return true
         }
 
         let action = engine.handle(
             character: event.characters ?? "",
-            isBackspace: isBackspace
+            isBackspace: event.keyCode == UInt16(kVK_Delete)
         )
 
         switch action {
@@ -73,13 +137,18 @@ final class NudgeletInputController: IMKInputController {
                 )
             }
 
-            Task { @MainActor in
-                CompletionPanelManager.shared.hide()
+            let window = self.candidateWindow
+            MainActor.assumeIsolated {
+                window?.hide()
             }
 
             return true
 
         case .updated(let update):
+            DebugLog.write(
+                "[Nudgelet] updated: prefixLength=\(update.prefix.count), candidates=\(update.candidates.count)",
+            )
+
             if let client = sender as? IMKTextInput {
                 client.setMarkedText(
                     update.prefix,
@@ -93,29 +162,9 @@ final class NudgeletInputController: IMKInputController {
                     )
                 )
 
-                var anchor = NSRect.zero
-                _ = client.attributes(
-                    forCharacterIndex: 0,
-                    lineHeightRectangle: &anchor
-                )
-
-                // Sendable な値だけを MainActor に渡す
-                let candidates = update.candidates
-                let x = anchor.origin.x
-                let y = anchor.origin.y
-                let width = anchor.size.width
-                let height = anchor.size.height
-
-                Task { @MainActor in
-                    CompletionPanelManager.shared.show(
-                        candidates: candidates,
-                        at: NSRect(
-                            x: x,
-                            y: y,
-                            width: width,
-                            height: height
-                        )
-                    )
+                let window = self.candidateWindow
+                MainActor.assumeIsolated {
+                    window?.show(update.candidates.map(\.word))
                 }
             }
 
@@ -126,10 +175,34 @@ final class NudgeletInputController: IMKInputController {
     override func deactivateServer(_ sender: Any!) {
         engine?.reset()
 
-        Task { @MainActor in
-            CompletionPanelManager.shared.hide()
+        let window = self.candidateWindow
+        MainActor.assumeIsolated {
+            window?.hide()
         }
 
         super.deactivateServer(sender)
+    }
+
+    override func candidateSelected(_ candidateString: NSAttributedString!) {
+        guard let candidateString,
+            let client = client()
+        else {
+            return
+        }
+
+        client.insertText(
+            candidateString.string,
+            replacementRange: NSRange(
+                location: NSNotFound,
+                length: 0
+            )
+        )
+
+        engine?.reset()
+
+        let window = self.candidateWindow
+        MainActor.assumeIsolated {
+            window?.hide()
+        }
     }
 }

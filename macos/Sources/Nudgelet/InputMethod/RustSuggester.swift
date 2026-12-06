@@ -1,6 +1,11 @@
 import Foundation
 import NudgeletSuggest
 
+struct Candidate: Decodable, Sendable {
+    let word: String
+    let score: Double
+}
+
 private struct SuggestionResponse: Decodable {
     let suggestions: [Candidate]?
     let error: String?

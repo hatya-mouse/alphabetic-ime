@@ -16,6 +16,12 @@ final class InputEngine {
     private let lock = NSLock()
     private var prefix = ""
 
+    var currentPrefix: String {
+        lock.lock()
+        defer { lock.unlock() }
+        return prefix
+    }
+
     init() throws {
         suggester = try RustSuggester()
     }
@@ -56,7 +62,7 @@ final class InputEngine {
                 )
             )
         } catch {
-            NSLog("Suggestion failed: %@", "\(error)")
+            DebugLog.write("Suggestion failed: \(error)")
             return .updated(
                 InputUpdate(prefix: prefix, candidates: [])
             )

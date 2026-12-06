@@ -1,20 +1,33 @@
 import Foundation
 import InputMethodKit
+import os
 
 @main
 struct Nudgelet {
     static func main() {
-        // Get the connection name from the Info.plist and create an IMKServer instance
-        let connection = Bundle.main.infoDictionary?["InputMethodConnectionName"] as? String
+        DebugLog.write("Nudgelet starting")
+
+        let connection =
+            Bundle.main.infoDictionary?[
+                "InputMethodConnectionName"
+            ] as? String
+
+        DebugLog.write("Connection name: \(connection ?? "nil")")
+
         guard
-            let server = IMKServer(name: connection, bundleIdentifier: Bundle.main.bundleIdentifier)
+            let server = IMKServer(
+                name: connection,
+                bundleIdentifier: Bundle.main.bundleIdentifier
+            )
         else {
+            DebugLog.write("Failed to create IMKServer")
             return
         }
 
-        // Run the application with the server instance
+        DebugLog.write("IMKServer created")
+
         withExtendedLifetime(server) {
-            // NSApp: The shared application instance
+            DebugLog.write("Starting NSApplication")
             NSApplication.shared.run()
         }
     }
