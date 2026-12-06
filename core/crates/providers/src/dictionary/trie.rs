@@ -3,9 +3,9 @@ use std::collections::HashMap;
 /// A simple trie implementation for dictionary word lookups.
 pub(super) struct Trie {
     /// Children of the trie node.
-    children: HashMap<char, Trie>,
+    pub(super) children: HashMap<char, Trie>,
     /// If the node is the end of a word.
-    eow: bool,
+    pub(super) eow: bool,
 }
 
 impl Default for Trie {
@@ -45,7 +45,7 @@ impl Trie {
     }
 
     /// Returns a list of words in the trie that start with the given prefix.
-    pub fn get_words_with_prefix(&self, prefix: &str) -> Vec<String> {
+    pub fn _get_words_with_prefix(&self, prefix: &str) -> Vec<String> {
         let mut current_node = self;
         for c in prefix.chars() {
             match current_node.children.get(&c) {
@@ -55,12 +55,12 @@ impl Trie {
         }
 
         let mut words = Vec::new();
-        current_node.collect_words(prefix.to_string(), &mut words);
+        current_node._collect_words(prefix.to_string(), &mut words);
         words
     }
 
     /// Collects all words in the trie starting from the given node.
-    fn collect_words(&self, prefix: String, words: &mut Vec<String>) {
+    fn _collect_words(&self, prefix: String, words: &mut Vec<String>) {
         if self.eow {
             words.push(prefix.clone());
         }
@@ -68,7 +68,7 @@ impl Trie {
         for (c, child_node) in &self.children {
             let mut new_prefix = prefix.clone();
             new_prefix.push(*c);
-            Self::collect_words(child_node, new_prefix, words);
+            Self::_collect_words(child_node, new_prefix, words);
         }
     }
 }

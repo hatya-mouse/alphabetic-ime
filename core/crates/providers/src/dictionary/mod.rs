@@ -1,3 +1,4 @@
+mod search;
 mod trie;
 
 use crate::dictionary::trie::Trie;
@@ -15,15 +16,28 @@ impl DictionaryProvider {
             dictionary: Trie::from_word_lists(word_lists),
         })
     }
+
+    /// Suggests words whose prefixes are within the given Levenshtein distance.
+    pub fn suggest_fuzzy(&self, input: &str, max_dist: usize, limit: usize) -> Vec<Candidate> {
+        self.dictionary
+            .get_words_with_fuzzy_prefix(input, max_dist, limit)
+            .into_iter()
+            .map(Candidate::new)
+            .collect()
+    }
 }
 
 impl Provider for DictionaryProvider {
     /// Suggests words in the dictionary starting with the given input.
     fn suggest(&self, _ctx: &InputContext, input: &str) -> Vec<Candidate> {
-        self.dictionary
-            .get_words_with_prefix(input)
-            .into_iter()
-            .map(Candidate::new)
-            .collect()
+        // Exact match implementation
+        // self.dictionary
+        //     .get_words_with_prefix(input)
+        //     .into_iter()
+        //     .map(Candidate::new)
+        //     .collect()
+
+        // Fuzzy match implementation
+        self.suggest_fuzzy(input, 1, 10)
     }
 }
