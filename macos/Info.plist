@@ -11,7 +11,7 @@
     <key>CFBundleName</key>
     <string>AlphabeticIME</string>
     <key>CFBundleDisplayName</key>
-    <string>AlphabeticIME</string>
+    <string>Alphabetic IME</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleVersion</key>
@@ -27,7 +27,7 @@
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>InputMethodConnectionName</key>
-    <string>com.hacha.inputmethod.alphabetic_ime_Connection</string>
+    <string>com.hacha.inputmethod.alphabetic-ime_Connection</string>
     <key>InputMethodServerControllerClass</key>
     <string>AlphabeticIMEInputController</string>
     <key>TISIntendedLanguage</key>

@@ -28,9 +28,11 @@ final class InputEngine {
     private let lock = NSLock()
 
     private var prefix = ""
-    private var isListHidden = true
+    private var isSilenced = false
     private var selectedIndex = 0
     private var candidates: [Candidate] = []
+
+    private var precedingWords: [String] = []
 
     var currentPrefix: String {
         lock.lock()
@@ -58,15 +60,23 @@ final class InputEngine {
 
         switch event.keyCode {
         case UInt16(kVK_Delete):
-            guard !prefix.isEmpty else {
+            if prefix.isEmpty {
                 return .ignored
             }
+
             prefix.removeLast()
-            return getCandidateUpdate()
+            isSilenced = false
+            return showCandidateAction()
         case UInt16(kVK_Escape):
             // Escape -> Hide candidate window
+            if prefix.isEmpty {
+                return .ignored
+            }
+
             let prefix = self.prefix
             reset()
+            clearPrecedingWords()
+            isSilenced = true
             return .escape(prefix)
         case UInt16(kVK_UpArrow):
             // Up arrow -> Select previous candidate
@@ -80,12 +90,20 @@ final class InputEngine {
             // Ignore left and right arrow keys
             let prefix = self.prefix
             reset()
+            clearPrecedingWords()
+            isSilenced = true
             return .escapeAndPass(prefix)
         case UInt16(kVK_Return), UInt16(kVK_Tab):
+            // If the input engine is silenced, ignore the commit action
+            guard !isSilenced else {
+                break
+            }
+
             // Ensure that the selected index is within bounds before committing the candidate
             guard selectedIndex >= 0 && selectedIndex < candidates.count else {
                 let prefix = self.prefix
                 reset()
+                clearPrecedingWords()
                 return .escape(prefix)
             }
 
@@ -98,7 +116,10 @@ final class InputEngine {
 
             // Commit with the modified word
             reset()
+            precedingWords.append(word)
             return .commit(word)
+        case UInt16(kVK_Space):
+            isSilenced = false
         default:
             // Other keys -> add to prefix or hide candidate window based on the key pressed
             break
@@ -123,14 +144,15 @@ final class InputEngine {
         let isAlphanumeric =
             characters.range(of: "[^a-zA-Z0-9]", options: .regularExpression) == nil
 
-        if isAlphanumeric {
+        if isAlphanumeric && !isSilenced {
             // Add the key to the prefix and update the candidate list
             prefix += characters
-            return getCandidateUpdate()
+            return showCandidateAction()
         } else {
             // If the key is not alphanumeric, reset the prefix and hide the candidate window
             let prefix = self.prefix
             reset()
+            clearPrecedingWords()
             return .escape(prefix + characters)
         }
     }
@@ -141,18 +163,20 @@ final class InputEngine {
         candidates = []
     }
 
-    private func getCandidateUpdate() -> InputAction {
-        candidates = (try? suggester.suggest(prefix: prefix)) ?? []
+    func clearPrecedingWords() {
+        precedingWords.removeAll()
+    }
+
+    private func showCandidateAction() -> InputAction {
+        if prefix.isEmpty {
+            return .escape("")
+        }
+
+        candidates = (try? suggester.suggest(prefix: prefix, precedingWords: precedingWords)) ?? []
         selectedIndex = 0
 
-        if candidates.isEmpty {
-            // Do not show the list when there is no candidate
-            let prefix = self.prefix
-            reset()
-            return .escape(prefix)
-        } else {
-            let update = CandidateUpdate(prefix: prefix, candidates: candidates)
-            return .update(update)
-        }
+        let update = CandidateUpdate(prefix: prefix, candidates: candidates)
+        isSilenced = false
+        return .update(update)
     }
 }

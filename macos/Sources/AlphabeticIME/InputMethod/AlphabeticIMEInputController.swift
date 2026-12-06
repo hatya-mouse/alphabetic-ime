@@ -84,7 +84,6 @@ final class AlphabticIMEInputController: IMKInputController {
         }
 
         let action = engine.handle(event: event)
-        DebugLog.write("InputAction: \(action)")
 
         switch action {
         case .ignored:
@@ -108,7 +107,11 @@ final class AlphabticIMEInputController: IMKInputController {
 
             if let window = self.candidateWindow {
                 MainActor.assumeIsolated {
-                    window.show(update.candidates.map { candidate in candidate.word })
+                    if update.candidates.isEmpty {
+                        window.hide()
+                    } else {
+                        window.show(update.candidates.map { candidate in candidate.word })
+                    }
                 }
             }
             return true
