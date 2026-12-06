@@ -1,11 +1,11 @@
 [package]
-name = "alphabetic-ime-suggest"
+name = "suggest"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "alphabetic_ime_suggest"
-crate-type = ["staticlib"]
+name = "suggest"
+crate-type = ["rlib", "staticlib"]
 
 [dependencies]
 anyhow = "1.0.105"

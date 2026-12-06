@@ -1,5 +1,5 @@
 module AlphabeticIMESuggest {
-    header "include/alphabetic_ime_suggest.h"
-    link "alphabetic_ime_suggest"
+    header "include/suggest.h"
+    link "suggest"
     export *
 }

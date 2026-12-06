@@ -23,7 +23,7 @@ let package = Package(
                     "-Xlinker", "Info.plist",
                     "-LLibs",
                 ]),
-                .linkedLibrary("alphabetic_ime_suggest"),
+                .linkedLibrary("suggest"),
             ]
         ),
         .testTarget(

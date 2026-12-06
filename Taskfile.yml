@@ -9,7 +9,7 @@ tasks:
       - echo "Building macOS binary..."
       - echo "Building Rust library..."
       - cargo build --release --manifest-path ./core/crates/suggest/Cargo.toml
-      - mv ./core/target/release/libalphabetic_ime_suggest.a ./macos/Libs/
+      - mv ./core/target/release/libsuggest.a ./macos/Libs/
       - echo "Building Swift binary..."
       - swift build --package-path ./macos
       - echo "Debug build for macOS completed."
@@ -20,7 +20,7 @@ tasks:
       - echo "Building macOS binary in release mode..."
       - echo "Building Rust library..."
       - cargo build --release --manifest-path ./core/crates/suggest/Cargo.toml
-      - mv ./core/target/release/libalphabetic_ime_suggest.a ./macos/Libs/
+      - mv ./core/target/release/libsuggest.a ./macos/Libs/
       - echo "Building Swift binary..."
       - swift build --package-path ./macos --configuration release
       - echo "Release build for macOS completed."
