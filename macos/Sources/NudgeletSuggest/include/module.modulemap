@@ -1,0 +1,4 @@
+module NudgeletSuggest {
+    header "nudgelet_suggest.h"
+    export *
+}

@@ -23,30 +23,39 @@
     <key>LSUIElement</key>
     <true/>
     <key>InputMethodConnectionName</key>
-    <string>Nudgelet_Connection</string>
+    <string>com.hacha.inputmethod.nudgelet_Connection</string>
     <key>InputMethodServerControllerClass</key>
     <string>NudgeletInputController</string>
     <key>TISIntendedLanguage</key>
     <string>en</string>
-    <key>tsInputModeListKey</key>
+    <key>ComponentInputModeDict</key>
     <dict>
-        <key>com.hacha.inputmethod.nudgelet.Latin</key>
+        <key>tsInputModeListKey</key>
         <dict>
-            <key>TISInputSourceID</key>
-            <string>com.hacha.inputmethod.nudgelet.Latin</string>
-            <key>TISIntendedLanguage</key>
-            <string>en</string>
-            <key>tsInputModeIsVisibleKey</key>
-            <true/>
-            <key>tsInputModePrimaryInScriptKey</key>
-            <true/>
-            <key>tsInputModeScriptKey</key>
-            <string>smRoman</string>
+            <key>com.hacha.inputmethod.nudgelet.Latin</key>
+            <dict>
+                <key>TISInputSourceID</key>
+                <string>com.hacha.inputmethod.nudgelet.Latin</string>
+                <key>TISIntendedLanguage</key>
+                <string>en</string>
+                <key>tsInputModeDefaultStateKey</key>
+                <true/>
+                <key>tsInputModeIsVisibleKey</key>
+                <true/>
+                <key>tsInputModePrimaryInScriptKey</key>
+                <true/>
+                <key>tsInputModeScriptKey</key>
+                <string>smRoman</string>
+            </dict>
         </dict>
+        <key>tsVisibleInputModeOrderedArrayKey</key>
+        <array>
+            <string>com.hacha.inputmethod.nudgelet.Latin</string>
+        </array>
     </dict>
-    <key>tsVisibleInputModeOrderedArrayKey</key>
-    <array><string>com.hacha.inputmethod.nudgelet.Latin</string></array>
     <key>tsInputMethodCharacterRepertoireKey</key>
-    <string>Latn</string>
+    <array>
+        <string>Latn</string>
+    </array>
 </dict>
 </plist>

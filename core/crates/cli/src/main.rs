@@ -1,12 +1,12 @@
 use inquire::Text;
 use suggest::{InputContext, Suggester};
 
-fn main() {
-    let suggester = Suggester::new().unwrap();
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let suggester = Suggester::new()?;
     let mut ctx = InputContext::default();
 
     loop {
-        let prefix = Text::new("Enter the prefix").prompt().unwrap();
+        let prefix = Text::new("Enter the prefix").prompt()?;
         let suggestions = suggester.suggest_with_scores(&ctx, &prefix);
 
         for (suggestion, score) in &suggestions {

@@ -3,8 +3,13 @@ name = "suggest"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "nudgelet_suggest"
+crate-type = ["staticlib"]
+
 [dependencies]
 anyhow = "1.0.105"
 engine = { path = "../engine" }
 providers = { path = "../providers" }
 rankers = { path = "../rankers" }
+serde_json = "1.0.154"

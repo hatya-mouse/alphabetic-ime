@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:macos}",
+            "name": "Debug Nudgelet",
+            "target": "Nudgelet",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug Nudgelet"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:macos}",
+            "name": "Release Nudgelet",
+            "target": "Nudgelet",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release Nudgelet"
+        }
+    ]
+}

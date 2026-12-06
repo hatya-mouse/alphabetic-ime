@@ -1,3 +1,5 @@
+mod ffi;
+
 pub use engine::InputContext;
 
 use engine::{ConfiguredRanker, Engine, Provider};
