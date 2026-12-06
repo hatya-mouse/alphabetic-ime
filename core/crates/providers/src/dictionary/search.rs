@@ -89,6 +89,18 @@ impl Trie {
         collected
     }
 
+    fn add_candidate(
+        word: &str,
+        distance: usize,
+        candidates: &mut HashMap<String, (usize, usize)>,
+    ) {
+        let length = word.chars().count();
+        candidates
+            .entry(word.to_owned())
+            .and_modify(|candidate| candidate.0 = candidate.0.min(distance))
+            .or_insert((distance, length));
+    }
+
     fn collect_fuzzy_words(
         &self,
         query: &[char],
@@ -122,7 +134,11 @@ impl Trie {
 
             word.push(*character);
             let distance = current_row[query.len()];
-            if distance <= max_dist {
+            if next_depth < query.len() && child.eow && distance <= max_dist {
+                Self::add_candidate(word, distance, candidates);
+            }
+
+            if next_depth >= query.len() && distance <= max_dist {
                 child.collect_words_limited(word, distance, MAX_FUZZY_SUBTREE_WORDS, candidates);
             } else if row_min <= max_dist {
                 child.collect_fuzzy_words(query, max_dist, next_depth, rows, word, candidates);

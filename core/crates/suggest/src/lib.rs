@@ -4,7 +4,7 @@ pub use engine::InputContext;
 
 use engine::{ConfiguredRanker, Engine, Provider};
 use providers::DictionaryProvider;
-use rankers::{CollocationRanker, FrequencyRanker};
+use rankers::{CollocationRanker, FrequencyRanker, PrefixRanker};
 
 const WORD_LIST_US: &'static str = include_str!("../../../../data/generated/en_US.txt");
 const WORD_LIST_SUPPLEMENTARY: &'static str =
@@ -28,8 +28,9 @@ impl Suggester {
         ])?)];
 
         let rankers: Vec<ConfiguredRanker> = vec![
-            ConfiguredRanker::new(FrequencyRanker::new(OANC_WORD_FREQUENCIES)?, 1.0),
+            ConfiguredRanker::new(FrequencyRanker::new(OANC_WORD_FREQUENCIES)?, 2.0),
             ConfiguredRanker::new(CollocationRanker::new(OANC_WORD_COLLOCATIONS)?, 1.0),
+            ConfiguredRanker::new(PrefixRanker, 0.5),
         ];
 
         Ok(Self {

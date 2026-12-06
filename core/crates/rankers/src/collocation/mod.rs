@@ -17,7 +17,12 @@ impl CollocationRanker {
 }
 
 impl Ranker for CollocationRanker {
-    fn score(&self, ctx: &InputContext, candidates: &[Candidate]) -> Vec<Option<f64>> {
+    fn score(
+        &self,
+        ctx: &InputContext,
+        _input: &str,
+        candidates: &[Candidate],
+    ) -> Vec<Option<f64>> {
         candidates
             .iter()
             .map(|candidate| self.score_candidate(ctx, candidate))

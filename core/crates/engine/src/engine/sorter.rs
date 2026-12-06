@@ -20,7 +20,7 @@ impl Engine {
 
         for configured_ranker in &self.rankers {
             let ConfiguredRanker { ranker, weight } = configured_ranker;
-            let scores = ranker.score(ctx, &candidates);
+            let scores = ranker.score(ctx, input, &candidates);
 
             assert_eq!(
                 scores.len(),

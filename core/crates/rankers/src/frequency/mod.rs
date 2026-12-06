@@ -24,7 +24,12 @@ impl FrequencyRanker {
 }
 
 impl Ranker for FrequencyRanker {
-    fn score(&self, _ctx: &InputContext, candidates: &[Candidate]) -> Vec<Option<f64>> {
+    fn score(
+        &self,
+        _ctx: &InputContext,
+        _input: &str,
+        candidates: &[Candidate],
+    ) -> Vec<Option<f64>> {
         candidates
             .iter()
             .map(|candidate| {
