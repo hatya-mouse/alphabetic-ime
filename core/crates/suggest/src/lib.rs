@@ -48,3 +48,27 @@ impl Suggester {
         self.engine.suggest_with_scores(ctx, input)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn corpus_frequency_breaks_ties_between_prefix_completions() {
+        let provider = DictionaryProvider::new(&["offic\noffice\noffing\noffish"]).unwrap();
+        let frequency_ranker =
+            FrequencyRanker::new("lemma,count\nthe,100000\noffice,1336\noffing,5").unwrap();
+        let engine = Engine::new(
+            vec![Box::new(provider)],
+            vec![
+                ConfiguredRanker::new(frequency_ranker, 2.0),
+                ConfiguredRanker::new(PrefixRanker, 0.5),
+            ],
+        );
+
+        assert_eq!(
+            engine.suggest(&InputContext::default(), "offi")[0],
+            "office"
+        );
+    }
+}
