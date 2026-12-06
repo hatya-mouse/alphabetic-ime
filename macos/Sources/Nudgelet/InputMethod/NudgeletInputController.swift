@@ -1,4 +1,3 @@
-import AppKit
 import Carbon
 import InputMethodKit
 
@@ -24,6 +23,11 @@ private final class CandidateWindow {
 
         candidates.setCandidateData(words)
         candidates.show(kIMKLocateCandidatesBelowHint)
+    }
+
+    func select(_ index: Int) {
+        candidates.selectCandidate(
+            withIdentifier: candidates.candidateIdentifier(atLineNumber: index))
     }
 
     func hide() {
@@ -72,103 +76,62 @@ final class NudgeletInputController: IMKInputController {
         _ event: NSEvent!,
         client sender: Any!
     ) -> Bool {
-        DebugLog.write("[Nudgelet] handle called: keyCode=%d \(event.keyCode)")
-
         guard let event,
-            let engine
+            let engine,
+            let client = sender as? IMKTextInput
         else {
             return false
         }
 
-        if !event.modifierFlags
-            .intersection([.command, .control, .option])
-            .isEmpty
-        {
-            return false
-        }
-
-        guard event.keyCode == UInt16(kVK_Delete) || event.characters != nil else {
-            return false
-        }
-
-        if event.keyCode == UInt16(kVK_Space) {
-            guard let client = sender as? IMKTextInput else {
-                return false
-            }
-
-            let text = engine.currentPrefix
-
-            client.insertText(
-                text,
-                replacementRange: NSRange(
-                    location: NSNotFound,
-                    length: 0
-                )
-            )
-
-            engine.reset()
-
-            let window = self.candidateWindow
-            MainActor.assumeIsolated {
-                window?.hide()
-            }
-
-            return true
-        }
-
-        let action = engine.handle(
-            character: event.characters ?? "",
-            isBackspace: event.keyCode == UInt16(kVK_Delete)
-        )
+        let action = engine.handle(event: event)
+        DebugLog.write("[Nudgelet] InputAction: \(action)")
 
         switch action {
         case .ignored:
             return false
-
-        case .cleared:
-            if let client = sender as? IMKTextInput {
-                client.setMarkedText(
-                    "",
-                    selectionRange: NSRange(location: 0, length: 0),
-                    replacementRange: NSRange(
-                        location: NSNotFound,
-                        length: 0
-                    )
-                )
-            }
-
-            let window = self.candidateWindow
-            MainActor.assumeIsolated {
-                window?.hide()
-            }
-
+        case .commit(let text):
+            client.insertText(
+                text, replacementRange: NSRange(location: NSNotFound, length: 0))
             return true
-
-        case .updated(let update):
-            DebugLog.write(
-                "[Nudgelet] updated: prefixLength=\(update.prefix.count), candidates=\(update.candidates.count)",
-            )
-
-            if let client = sender as? IMKTextInput {
-                client.setMarkedText(
-                    update.prefix,
-                    selectionRange: NSRange(
-                        location: update.prefix.utf16.count,
-                        length: 0
-                    ),
-                    replacementRange: NSRange(
-                        location: NSNotFound,
-                        length: 0
-                    )
-                )
-
-                let window = self.candidateWindow
+        case .select(let index):
+            if let window = self.candidateWindow {
                 MainActor.assumeIsolated {
-                    window?.show(update.candidates.map(\.word))
+                    window.select(index)
                 }
             }
-
             return true
+        case .update(let update):
+            client.setMarkedText(
+                update.prefix,
+                selectionRange: NSRange(location: update.prefix.utf16.count, length: 0),
+                replacementRange: NSRange(location: NSNotFound, length: 0))
+
+            if let window = self.candidateWindow {
+                MainActor.assumeIsolated {
+                    window.show(update.candidates.map { candidate in candidate.word })
+                }
+            }
+            return true
+        case .escape(let text):
+            client.insertText(
+                text,
+                replacementRange: NSRange(location: NSNotFound, length: 0))
+            if let window = self.candidateWindow {
+                MainActor.assumeIsolated {
+                    window.hide()
+                }
+            }
+            return true
+        case .escapeAndPass(let text):
+            client.insertText(
+                text,
+                replacementRange: NSRange(location: NSNotFound, length: 0))
+            if let window = self.candidateWindow {
+                MainActor.assumeIsolated {
+                    window.hide()
+                }
+            }
+            return false
         }
     }
 
