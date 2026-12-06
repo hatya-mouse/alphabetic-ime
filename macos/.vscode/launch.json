@@ -5,20 +5,20 @@
             "request": "launch",
             "args": [],
             "cwd": "${workspaceFolder:macos}",
-            "name": "Debug Nudgelet",
-            "target": "Nudgelet",
+            "name": "Debug AlphabeticIME",
+            "target": "Alphabetic IME",
             "configuration": "debug",
-            "preLaunchTask": "swift: Build Debug Nudgelet"
+            "preLaunchTask": "swift: Build Debug AlphabeticIME"
         },
         {
             "type": "swift",
             "request": "launch",
             "args": [],
             "cwd": "${workspaceFolder:macos}",
-            "name": "Release Nudgelet",
-            "target": "Nudgelet",
+            "name": "Release AlphabeticIME",
+            "target": "Alphabetic IME",
             "configuration": "release",
-            "preLaunchTask": "swift: Build Release Nudgelet"
+            "preLaunchTask": "swift: Build Release AlphabeticIME"
         }
     ]
 }

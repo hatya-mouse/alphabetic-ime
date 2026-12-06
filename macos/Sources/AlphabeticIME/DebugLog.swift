@@ -1,7 +1,7 @@
 import Foundation
 
 struct DebugLog {
-    private static let url = URL(fileURLWithPath: "/tmp/nudgelet.log")
+    private static let url = URL(fileURLWithPath: "/tmp/alphabetic-ime.log")
 
     static func write(_ message: String) {
         let line = "\(Date()) \(message)\n"

@@ -35,8 +35,8 @@ private final class CandidateWindow {
     }
 }
 
-@objc(NudgeletInputController)
-final class NudgeletInputController: IMKInputController {
+@objc(AlphabeticIMEInputController)
+final class AlphabticIMEInputController: IMKInputController {
     private var engine: InputEngine?
     private var candidateWindow: CandidateWindow?
 
@@ -58,13 +58,13 @@ final class NudgeletInputController: IMKInputController {
         }
         self.candidateWindow = candidateWindow
 
-        DebugLog.write("[Nudgelet] InputController initialized")
+        DebugLog.write("InputController initialized")
 
         do {
             engine = try InputEngine()
-            DebugLog.write("[Nudgelet] InputEngine initialized")
+            DebugLog.write("InputEngine initialized")
         } catch {
-            DebugLog.write("[Nudgelet] InputEngine initialization failed: \(error)")
+            DebugLog.write("InputEngine initialization failed: \(error)")
         }
     }
 
@@ -84,7 +84,7 @@ final class NudgeletInputController: IMKInputController {
         }
 
         let action = engine.handle(event: event)
-        DebugLog.write("[Nudgelet] InputAction: \(action)")
+        DebugLog.write("InputAction: \(action)")
 
         switch action {
         case .ignored:

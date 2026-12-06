@@ -1,10 +1,10 @@
 [package]
-name = "nudgelet-suggest"
+name = "alphabetic-ime-suggest"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "nudgelet_suggest"
+name = "alphabetic_ime_suggest"
 crate-type = ["staticlib"]
 
 [dependencies]

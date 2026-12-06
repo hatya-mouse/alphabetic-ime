@@ -4,14 +4,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "Nudgelet",
+    name: "AlphabeticIME",
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
-        .systemLibrary(name: "NudgeletSuggest"),
+        .systemLibrary(name: "AlphabeticIMESuggest"),
         .executableTarget(
-            name: "Nudgelet",
-            dependencies: ["NudgeletSuggest"],
+            name: "AlphabeticIME",
+            dependencies: ["AlphabeticIMESuggest"],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency")
             ],
@@ -23,12 +23,12 @@ let package = Package(
                     "-Xlinker", "Info.plist",
                     "-LLibs",
                 ]),
-                .linkedLibrary("nudgelet_suggest"),
+                .linkedLibrary("alphabetic_ime_suggest"),
             ]
         ),
         .testTarget(
-            name: "NudgeletTests",
-            dependencies: ["Nudgelet"],
+            name: "AlphabeticIMETests",
+            dependencies: ["AlphabeticIME"],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency")
             ],

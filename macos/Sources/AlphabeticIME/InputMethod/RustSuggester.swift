@@ -1,5 +1,5 @@
+import AlphabeticIMESuggest
 import Foundation
-import NudgeletSuggest
 
 struct Candidate: Decodable, Sendable {
     let word: String
@@ -16,15 +16,15 @@ final class RustSuggester {
 
     init() throws {
         var error: UnsafeMutablePointer<CChar>?
-        let handle = nudgelet_suggester_create(&error)
+        let handle = alphabetic_ime_suggester_create(&error)
 
         if let error {
             let message = String(cString: error)
-            nudgelet_string_free(error)
+            alphabetic_ime_string_free(error)
 
             if handle == nil {
                 throw NSError(
-                    domain: "Nudgelet",
+                    domain: "Alphabetic IME",
                     code: 1,
                     userInfo: [NSLocalizedDescriptionKey: message]
                 )
@@ -32,7 +32,7 @@ final class RustSuggester {
         }
 
         guard let handle else {
-            throw NSError(domain: "Nudgelet", code: 2)
+            throw NSError(domain: "Alphabetic IME", code: 2)
         }
 
         self.handle = handle
@@ -46,12 +46,12 @@ final class RustSuggester {
             withJSONObject: precedingWords
         )
         guard let contextJSON = String(data: context, encoding: .utf8) else {
-            throw NSError(domain: "Nudgelet", code: 3)
+            throw NSError(domain: "Alphabetic IME", code: 3)
         }
 
         let response = prefix.withCString { prefixPtr in
             contextJSON.withCString { contextPtr in
-                nudgelet_suggester_suggest(
+                alphabetic_ime_suggester_suggest(
                     handle,
                     prefixPtr,
                     contextPtr
@@ -60,11 +60,11 @@ final class RustSuggester {
         }
 
         guard let response else {
-            throw NSError(domain: "Nudgelet", code: 4)
+            throw NSError(domain: "Alphabetic IME", code: 4)
         }
 
         defer {
-            nudgelet_string_free(response)
+            alphabetic_ime_string_free(response)
         }
 
         let data = Data(bytes: response, count: strlen(response))
@@ -75,7 +75,7 @@ final class RustSuggester {
 
         if let error = result.error {
             throw NSError(
-                domain: "Nudgelet",
+                domain: "Alphabetic IME",
                 code: 5,
                 userInfo: [NSLocalizedDescriptionKey: error]
             )
@@ -85,6 +85,6 @@ final class RustSuggester {
     }
 
     deinit {
-        nudgelet_suggester_destroy(UnsafeMutableRawPointer(handle))
+        alphabetic_ime_suggester_destroy(UnsafeMutableRawPointer(handle))
     }
 }

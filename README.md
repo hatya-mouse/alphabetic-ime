@@ -1,4 +1,4 @@
-# Nudgelet
+# Alphabetic IME
 
 # English word lists from the OANC
 

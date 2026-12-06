@@ -1,5 +1,0 @@
-module NudgeletSuggest {
-    header "include/nudgelet_suggest.h"
-    link "nudgelet_suggest"
-    export *
-}

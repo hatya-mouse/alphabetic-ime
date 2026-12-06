@@ -11,12 +11,14 @@ struct FfiSuggester(Suggester);
 ///
 /// On failure, returns null and writes an allocated error string to `error_out`
 /// when it is non-null. The caller must free that string with
-/// [`nudgelet_string_free`].
+/// [`alphabetic_ime_string_free`].
 ///
 /// # Safety
 /// If `error_out` is non-null, it must point to a writable pointer slot.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn nudgelet_suggester_create(error_out: *mut *mut c_char) -> *mut c_void {
+pub unsafe extern "C" fn alphabetic_ime_suggester_create(
+    error_out: *mut *mut c_char,
+) -> *mut c_void {
     if !error_out.is_null() {
         unsafe { *error_out = ptr::null_mut() };
     }
@@ -39,13 +41,13 @@ pub unsafe extern "C" fn nudgelet_suggester_create(error_out: *mut *mut c_char) 
     }
 }
 
-/// Frees a handle created by [`nudgelet_suggester_create`].
+/// Frees a handle created by [`alphabetic_ime_suggester_create`].
 ///
 /// # Safety
 /// `handle` must be null or a live handle returned by
-/// [`nudgelet_suggester_create`], and must not be used again after this call.
+/// [`alphabetic_ime_suggester_create`], and must not be used again after this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn nudgelet_suggester_destroy(handle: *mut c_void) {
+pub unsafe extern "C" fn alphabetic_ime_suggester_destroy(handle: *mut c_void) {
     if !handle.is_null() {
         unsafe { drop(Box::from_raw(handle.cast::<FfiSuggester>())) };
     }
@@ -55,14 +57,14 @@ pub unsafe extern "C" fn nudgelet_suggester_destroy(handle: *mut c_void) {
 ///
 /// The response is `{"suggestions":[{"word":"...","score":0.0}]}` or
 /// `{"error":"..."}`. The returned string must be released with
-/// [`nudgelet_string_free`].
+/// [`alphabetic_ime_string_free`].
 ///
 /// # Safety
-/// `handle` must be a live handle returned by [`nudgelet_suggester_create`].
+/// `handle` must be a live handle returned by [`alphabetic_ime_suggester_create`].
 /// `prefix` and `preceding_words_json` must point to valid NUL-terminated UTF-8
 /// strings. Calls using the same handle must be serialized by the caller.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn nudgelet_suggester_suggest(
+pub unsafe extern "C" fn alphabetic_ime_suggester_suggest(
     handle: *mut c_void,
     prefix: *const c_char,
     preceding_words_json: *const c_char,
@@ -106,7 +108,7 @@ pub unsafe extern "C" fn nudgelet_suggester_suggest(
 /// # Safety
 /// `value` must be null or an unfreed string returned by this crate's C ABI.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn nudgelet_string_free(value: *mut c_char) {
+pub unsafe extern "C" fn alphabetic_ime_string_free(value: *mut c_char) {
     if !value.is_null() {
         unsafe { drop(CString::from_raw(value)) };
     }

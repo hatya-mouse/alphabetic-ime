@@ -3,9 +3,9 @@ import InputMethodKit
 import os
 
 @main
-struct Nudgelet {
+struct AlphabeticIME {
     static func main() {
-        DebugLog.write("Nudgelet starting")
+        DebugLog.write("AlphabeticIME starting")
 
         let connection =
             Bundle.main.infoDictionary?[

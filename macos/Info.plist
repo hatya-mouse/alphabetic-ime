@@ -5,13 +5,13 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>ja</string>
     <key>CFBundleExecutable</key>
-    <string>Nudgelet</string>
+    <string>AlphabeticIME</string>
     <key>CFBundleIdentifier</key>
-    <string>com.hacha.inputmethod.nudgelet</string>
+    <string>com.hacha.inputmethod.alphabetic-ime</string>
     <key>CFBundleName</key>
-    <string>Nudgelet</string>
+    <string>AlphabeticIME</string>
     <key>CFBundleDisplayName</key>
-    <string>Nudgelet</string>
+    <string>AlphabeticIME</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleVersion</key>
@@ -27,19 +27,19 @@
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>InputMethodConnectionName</key>
-    <string>com.hacha.inputmethod.nudgelet_Connection</string>
+    <string>com.hacha.inputmethod.alphabetic_ime_Connection</string>
     <key>InputMethodServerControllerClass</key>
-    <string>NudgeletInputController</string>
+    <string>AlphabeticIMEInputController</string>
     <key>TISIntendedLanguage</key>
     <string>en</string>
     <key>ComponentInputModeDict</key>
     <dict>
         <key>tsInputModeListKey</key>
         <dict>
-            <key>com.hacha.inputmethod.nudgelet.Latin</key>
+            <key>com.hacha.inputmethod.alphabetic-ime.Latin</key>
             <dict>
                 <key>TISInputSourceID</key>
-                <string>com.hacha.inputmethod.nudgelet.Latin</string>
+                <string>com.hacha.inputmethod.alphabetic-ime.Latin</string>
                 <key>TISIntendedLanguage</key>
                 <string>en</string>
                 <key>tsInputModeDefaultStateKey</key>
@@ -54,7 +54,7 @@
         </dict>
         <key>tsVisibleInputModeOrderedArrayKey</key>
         <array>
-            <string>com.hacha.inputmethod.nudgelet.Latin</string>
+            <string>com.hacha.inputmethod.alphabetic-ime.Latin</string>
         </array>
     </dict>
     <key>tsInputMethodCharacterRepertoireKey</key>

@@ -9,7 +9,7 @@ tasks:
       - echo "Building macOS binary..."
       - echo "Building Rust library..."
       - cargo build --release --manifest-path ./core/crates/suggest/Cargo.toml
-      - mv ./core/target/release/libnudgelet_suggest.a ./macos/Libs/
+      - mv ./core/target/release/libalphabetic_ime_suggest.a ./macos/Libs/
       - echo "Building Swift binary..."
       - swift build --package-path ./macos
       - echo "Debug build for macOS completed."
@@ -20,7 +20,7 @@ tasks:
       - echo "Building macOS binary in release mode..."
       - echo "Building Rust library..."
       - cargo build --release --manifest-path ./core/crates/suggest/Cargo.toml
-      - mv ./core/target/release/libnudgelet_suggest.a ./macos/Libs/
+      - mv ./core/target/release/libalphabetic_ime_suggest.a ./macos/Libs/
       - echo "Building Swift binary..."
       - swift build --package-path ./macos --configuration release
       - echo "Release build for macOS completed."
@@ -30,7 +30,7 @@ tasks:
     cmds:
       - task: build-macos
       - task: package-macos-common
-      - cp ./macos/.build/debug/Nudgelet ./macos/dist/Nudgelet.app/Contents/MacOS
+      - cp ./macos/.build/debug/AlphabeticIME ./macos/dist/Alphabetic\ IME.app/Contents/MacOS
       - echo "Package for macOS completed."
 
   package-macos-release:
@@ -38,7 +38,7 @@ tasks:
     cmds:
       - task: build-macos-release
       - task: package-macos-common
-      - cp ./macos/.build/release/Nudgelet ./macos/dist/Nudgelet.app/Contents/MacOS
+      - cp ./macos/.build/release/AlphabeticIME ./macos/dist/Alphabetic\ IME.app/Contents/MacOS
       - echo "Package for macOS completed."
 
   package-macos-common:
@@ -47,8 +47,8 @@ tasks:
     silent: true
     cmds:
       - echo "Packaging macOS application..."
-      - rm -rf ./macos/dist/Nudgelet.app/*
-      - mkdir -p ./macos/dist/Nudgelet.app/Contents/MacOS
-      - mkdir -p ./macos/dist/Nudgelet.app/Contents/Resources
-      - cp ./macos/Info.plist ./macos/dist/Nudgelet.app/Contents
-      - cp -r ./macos/Resources/** ./macos/dist/Nudgelet.app/Contents/Resources/
+      - rm -rf ./macos/dist/Alphabetic\ IME.app/*
+      - mkdir -p ./macos/dist/Alphabetic\ IME.app/Contents/MacOS
+      - mkdir -p ./macos/dist/Alphabetic\ IME.app/Contents/Resources
+      - cp ./macos/Info.plist ./macos/dist/Alphabetic\ IME.app/Contents
+      - cp -r ./macos/Resources/** ./macos/dist/Alphabetic\ IME.app/Contents/Resources/

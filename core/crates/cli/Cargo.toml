@@ -5,4 +5,4 @@ edition = "2024"
 
 [dependencies]
 inquire = "0.9.5"
-nudgelet-suggest = { path = "../suggest" }
+alphabetic-ime-suggest = { path = "../suggest" }
