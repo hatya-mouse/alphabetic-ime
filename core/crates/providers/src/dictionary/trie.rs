@@ -47,6 +47,7 @@ impl Trie {
     /// Returns a list of words in the trie that start with the given prefix.
     pub fn get_words_with_prefix(&self, prefix: &str) -> Vec<String> {
         let mut current_node = self;
+
         for c in prefix.chars() {
             match current_node.children.get(&c) {
                 Some(node) => current_node = node,
@@ -55,20 +56,21 @@ impl Trie {
         }
 
         let mut words = Vec::new();
-        current_node.collect_words(prefix.to_string(), &mut words);
+        let mut current_prefix = prefix.to_string();
+        current_node.collect_words(&mut current_prefix, &mut words);
         words
     }
 
     /// Collects all words in the trie starting from the given node.
-    fn collect_words(&self, prefix: String, words: &mut Vec<String>) {
+    fn collect_words(&self, prefix: &mut String, words: &mut Vec<String>) {
         if self.eow {
             words.push(prefix.clone());
         }
 
         for (c, child_node) in &self.children {
-            let mut new_prefix = prefix.clone();
-            new_prefix.push(*c);
-            Self::collect_words(child_node, new_prefix, words);
+            prefix.push(*c);
+            Self::collect_words(child_node, prefix, words);
+            prefix.pop();
         }
     }
 }
