@@ -10,9 +10,9 @@ pub struct DictionaryProvider {
 
 impl DictionaryProvider {
     /// Creates a new `DictionaryProvider` from a word list.
-    pub fn new(word_list: &str) -> anyhow::Result<Self> {
+    pub fn new(word_lists: &[&str]) -> anyhow::Result<Self> {
         Ok(Self {
-            dictionary: Trie::from_word_list(word_list),
+            dictionary: Trie::from_word_lists(word_lists),
         })
     }
 }

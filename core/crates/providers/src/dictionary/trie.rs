@@ -19,12 +19,15 @@ impl Default for Trie {
 
 impl Trie {
     /// Creates a new trie from a word list.
-    pub fn from_word_list(word_list: &str) -> Self {
+    pub fn from_word_lists(word_lists: &[&str]) -> Self {
         let mut root = Trie::default();
 
-        for word in word_list.lines() {
-            if !word.is_empty() {
-                root.insert_word(word.trim());
+        for word_list in word_lists {
+            for word in word_list.lines() {
+                let trimmed = word.trim();
+                if !trimmed.is_empty() {
+                    root.insert_word(trimmed);
+                }
             }
         }
 

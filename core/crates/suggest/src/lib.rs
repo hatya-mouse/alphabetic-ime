@@ -6,7 +6,9 @@ use engine::{ConfiguredRanker, Engine, Provider};
 use providers::DictionaryProvider;
 use rankers::{CollocationRanker, FrequencyRanker};
 
-const WORD_LIST: &'static str = include_str!("../../../../data/generated/en_US.txt");
+const WORD_LIST_US: &'static str = include_str!("../../../../data/generated/en_US.txt");
+const WORD_LIST_SUPPLEMENTARY: &'static str =
+    include_str!("../../../../data/generated/words_alpha.txt");
 const OANC_WORD_FREQUENCIES: &str =
     include_str!("../../../../data/generated/oanc_wordfreq_written.csv");
 const OANC_WORD_COLLOCATIONS: &str =
@@ -20,7 +22,10 @@ pub struct Suggester {
 impl Suggester {
     /// Creates a new Suggester instance with the provided word list.
     pub fn new() -> anyhow::Result<Self> {
-        let providers: Vec<Box<dyn Provider>> = vec![Box::new(DictionaryProvider::new(WORD_LIST)?)];
+        let providers: Vec<Box<dyn Provider>> = vec![Box::new(DictionaryProvider::new(&[
+            WORD_LIST_US,
+            WORD_LIST_SUPPLEMENTARY,
+        ])?)];
 
         let rankers: Vec<ConfiguredRanker> = vec![
             ConfiguredRanker::new(FrequencyRanker::new(OANC_WORD_FREQUENCIES)?, 1.0),
