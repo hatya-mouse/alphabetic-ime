@@ -32,14 +32,19 @@ impl Provider for DictionaryProvider {
     fn suggest(&self, _ctx: &InputContext, input: &str) -> Vec<Candidate> {
         if input.len() < 4 {
             // Exact match implementation
-            self.dictionary
+            let candidates: Vec<Candidate> = self
+                .dictionary
                 .get_words_with_prefix(input)
                 .into_iter()
                 .map(Candidate::new)
-                .collect()
-        } else {
-            // Fuzzy match implementation
-            self.suggest_fuzzy(input, 1, 10)
+                .collect();
+
+            if !candidates.is_empty() {
+                return candidates;
+            }
         }
+
+        // Fuzzy match implementation
+        self.suggest_fuzzy(input, 1, 10)
     }
 }
