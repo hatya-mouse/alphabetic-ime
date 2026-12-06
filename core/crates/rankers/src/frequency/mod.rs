@@ -33,9 +33,12 @@ impl Ranker for FrequencyRanker {
         candidates
             .iter()
             .map(|candidate| {
-                self.frequencies
+                let frequency = self
+                    .frequencies
                     .get(&candidate.word.to_lowercase())
-                    .map(|frequency| *frequency as f64 / self.max_frequency as f64)
+                    .copied()
+                    .unwrap_or_default();
+                Some(frequency as f64 / self.max_frequency as f64)
             })
             .collect()
     }
