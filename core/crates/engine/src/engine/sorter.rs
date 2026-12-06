@@ -42,9 +42,7 @@ impl Engine {
         let mut ranked: Vec<_> = candidates
             .drain(..)
             .zip(accumulators)
-            .filter_map(|(candidate, accumulator)| {
-                accumulator.finish().map(|score| (candidate, score))
-            })
+            .map(|(candidate, accumulator)| (candidate, accumulator.finish().unwrap_or(0.0)))
             .collect();
         ranked.sort_by(|a, b| b.1.total_cmp(&a.1));
 

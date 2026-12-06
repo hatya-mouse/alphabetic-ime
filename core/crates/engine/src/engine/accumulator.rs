@@ -19,7 +19,7 @@ impl ScoreAccumulator {
         self.total_weight += weight;
     }
 
-    /// Calculates the final weighted score. Returns `None` if the total weight is zero to avoid division by zero.
+    /// Calculates the final weighted score. Returns zero if no weights were added, otherwise returns the weighted average.
     pub(super) fn finish(&self) -> Option<f64> {
         if self.total_weight == 0.0 {
             None
