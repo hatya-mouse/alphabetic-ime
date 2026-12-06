@@ -1,5 +1,5 @@
 use inquire::Text;
-use suggest::{InputContext, Suggester};
+use nudgelet_suggest::{InputContext, Suggester};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let suggester = Suggester::new()?;
