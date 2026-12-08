@@ -36,7 +36,7 @@ add_library(AlphabeticIme SHARED
     src/ime_service.cpp
     src/rust_suggester.cpp)
 target_include_directories(AlphabeticIme PRIVATE src)
-target_link_libraries(AlphabeticIme PRIVATE msctf ole32 advapi32 user32 uuid)
+target_link_libraries(AlphabeticIme PRIVATE ole32 advapi32 user32 uuid)
 add_dependencies(AlphabeticIme rust_suggester)
 set_target_properties(AlphabeticIme PROPERTIES PREFIX "")
 add_custom_command(TARGET AlphabeticIme POST_BUILD
@@ -44,4 +44,4 @@ add_custom_command(TARGET AlphabeticIme POST_BUILD
         "${RUST_DLL}" "$<TARGET_FILE_DIR:AlphabeticIme>/suggest.dll")
 
 add_executable(AlphabeticImeRegister tools/register.cpp)
-target_link_libraries(AlphabeticImeRegister PRIVATE msctf ole32 advapi32 uuid)
+target_link_libraries(AlphabeticImeRegister PRIVATE ole32 advapi32 uuid)
