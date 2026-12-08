@@ -52,3 +52,14 @@ tasks:
       - mkdir -p ./macos/dist/Alphabetic\ IME.app/Contents/Resources
       - cp ./macos/Info.plist ./macos/dist/Alphabetic\ IME.app/Contents
       - cp -r ./macos/Resources/** ./macos/dist/Alphabetic\ IME.app/Contents/Resources/
+  
+  build-windows-release:
+    desc: Build the Windows binary in release mode
+    cmds:
+      - echo "Building Windows binary in release mode..."
+      - echo "Adding Rust target for Windows..."
+      - rustup target add x86_64-pc-windows-msvc
+      - echo "Building C++ binary..."
+      - cmake -S win -B win/build -G "Visual Studio 17 2022" -A x64
+      - cmake --build win/build --config Release
+      - echo "Release build for Windows completed."
