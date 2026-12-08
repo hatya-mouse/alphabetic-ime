@@ -53,7 +53,7 @@ pub unsafe extern "C" fn alphabetic_ime_suggester_destroy(handle: *mut c_void) {
     }
 }
 
-/// Suggests up to nine words and returns a JSON response string.
+/// Suggests up to `max_suggestions` words and returns a JSON response string.
 ///
 /// The response is `{"suggestions":[{"word":"...","score":0.0}]}` or
 /// `{"error":"..."}`. The returned string must be released with
@@ -68,6 +68,7 @@ pub unsafe extern "C" fn alphabetic_ime_suggester_suggest(
     handle: *mut c_void,
     prefix: *const c_char,
     preceding_words_json: *const c_char,
+    max_suggestions: usize,
 ) -> *mut c_char {
     let response = catch_unwind(AssertUnwindSafe(|| {
         if handle.is_null() || prefix.is_null() || preceding_words_json.is_null() {
@@ -87,7 +88,7 @@ pub unsafe extern "C" fn alphabetic_ime_suggester_suggest(
             .0
             .suggest_with_scores(&context, &prefix.to_lowercase())
             .into_iter()
-            .take(9)
+            .take(max_suggestions)
             .map(|(word, score)| serde_json::json!({ "word": word, "score": score }))
             .collect::<Vec<_>>();
         Ok::<_, anyhow::Error>(serde_json::json!({ "suggestions": suggestions }).to_string())
@@ -123,4 +124,38 @@ unsafe fn write_error(error_out: *mut *mut c_char, message: String) {
         .map(CString::into_raw)
         .unwrap_or(ptr::null_mut());
     unsafe { *error_out = error };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn suggestions_respect_the_requested_limit() {
+        let prefix = CString::new("apple").unwrap();
+        let context = CString::new("[]").unwrap();
+        let mut create_error = ptr::null_mut();
+        let handle = unsafe { alphabetic_ime_suggester_create(&mut create_error) };
+        assert!(!handle.is_null());
+        assert!(create_error.is_null());
+
+        let count = |limit| {
+            let response = unsafe {
+                alphabetic_ime_suggester_suggest(
+                    handle,
+                    prefix.as_ptr(),
+                    context.as_ptr(),
+                    limit,
+                )
+            };
+            assert!(!response.is_null());
+            let json = unsafe { CStr::from_ptr(response) }.to_str().unwrap();
+            let suggestions: serde_json::Value = serde_json::from_str(json).unwrap();
+            unsafe { alphabetic_ime_string_free(response) };
+            suggestions["suggestions"].as_array().unwrap().len()
+        };
+        assert_eq!(count(0), 0);
+        assert_eq!(count(1), 1);
+        unsafe { alphabetic_ime_suggester_destroy(handle) };
+    }
 }

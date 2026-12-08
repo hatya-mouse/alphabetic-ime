@@ -1,6 +1,8 @@
 #ifndef NUDGELET_SUGGEST_H
 #define NUDGELET_SUGGEST_H
 
+#include <stddef.h>
+
 /// @brief Creates a suggester handle.
 /// @param error_out Pointer to a char pointer that stores the error message if
 /// creation fails.
@@ -16,10 +18,12 @@ void alphabetic_ime_suggester_destroy(void *handle);
 /// @param prefix The prefix string for which suggestions are to be generated.
 /// @param preceding_words_json A JSON string representing the preceding words
 /// context.
+/// @param max_suggestions Maximum number of suggestions to return.
 /// @return A pointer to the suggested completions. The caller must free the
 /// returned string later using `alphabetic_ime_string_free`.
-void *alphabetic_ime_suggester_suggest(void *handle, const char *prefix,
-                                       const char *preceding_words_json);
+char *alphabetic_ime_suggester_suggest(void *handle, const char *prefix,
+                                       const char *preceding_words_json,
+                                       size_t max_suggestions);
 
 /// @brief Frees a string returned by alphabetic_ime_suggest.
 /// @param value Pointer to the string to be freed.

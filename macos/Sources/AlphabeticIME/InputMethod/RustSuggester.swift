@@ -54,7 +54,8 @@ final class RustSuggester {
                 alphabetic_ime_suggester_suggest(
                     handle,
                     prefixPtr,
-                    contextPtr
+                    contextPtr,
+                    9
                 )
             }
         }
