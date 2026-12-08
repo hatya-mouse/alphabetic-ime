@@ -59,7 +59,7 @@ HRESULT RegisterProfile() {
     constexpr wchar_t name[] = L"Alphabetic IME";
     hr = profiles->AddLanguageProfile(CLSID_AlphabeticIme, kLanguage,
                                       GUID_AlphabeticImeProfile, name,
-                                      ARRAYSIZE(name) - 1, nullptr, 0);
+                                      ARRAYSIZE(name) - 1, nullptr, 0, 0);
     if (FAILED(hr))
         profiles->Unregister(CLSID_AlphabeticIme);
     profiles->Release();

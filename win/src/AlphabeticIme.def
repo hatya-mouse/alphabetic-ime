@@ -1,0 +1,4 @@
+LIBRARY "AlphabeticIme"
+EXPORTS
+    DllGetClassObject=AlphabeticImeDllGetClassObject
+    DllCanUnloadNow=AlphabeticImeDllCanUnloadNow

@@ -64,8 +64,8 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID) {
     return TRUE;
 }
 
-extern "C" __declspec(dllexport) HRESULT __stdcall
-DllGetClassObject(REFCLSID classId, REFIID iid, void **object) {
+extern "C" HRESULT __stdcall AlphabeticImeDllGetClassObject(
+    REFCLSID classId, REFIID iid, void **object) {
     if (classId != CLSID_AlphabeticIme)
         return CLASS_E_CLASSNOTAVAILABLE;
     auto *factory = new (std::nothrow) ClassFactory();
@@ -76,6 +76,6 @@ DllGetClassObject(REFCLSID classId, REFIID iid, void **object) {
     return hr;
 }
 
-extern "C" __declspec(dllexport) HRESULT __stdcall DllCanUnloadNow() {
+extern "C" HRESULT __stdcall AlphabeticImeDllCanUnloadNow() {
     return g_objectCount == 0 && g_serverLocks == 0 ? S_OK : S_FALSE;
 }

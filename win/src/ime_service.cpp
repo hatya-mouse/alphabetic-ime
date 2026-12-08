@@ -16,7 +16,7 @@ HRESULT SetCompositionText(TfEditCookie cookie, ITfContext *context,
                             static_cast<LONG>(text.size()));
     }
     if (SUCCEEDED(hr))
-        hr = range->Collapse(cookie, TRUE);
+        hr = range->Collapse(cookie, TF_ANCHOR_END);
     if (SUCCEEDED(hr)) {
         TF_SELECTION selection{};
         selection.range = range;
@@ -237,7 +237,7 @@ HRESULT InputProcessor::Apply(TfEditCookie cookie, ITfContext *context,
             return hr;
         if (output.empty())
             output = text;
-        const size_t count = std::min(text.size(), output.size());
+        const size_t count = (std::min)(text.size(), output.size());
         for (size_t i = 0; i < count; ++i) {
             output[i] = std::iswupper(text[i]) ? std::towupper(output[i])
                                                : std::towlower(output[i]);

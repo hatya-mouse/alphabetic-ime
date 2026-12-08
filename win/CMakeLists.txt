@@ -30,6 +30,7 @@ add_custom_command(
 add_custom_target(rust_suggester DEPENDS "${RUST_DLL}")
 
 add_library(AlphabeticIme SHARED
+    src/AlphabeticIme.def
     src/dllmain.cpp
     src/ime_key_events.cpp
     src/ime_service.cpp
