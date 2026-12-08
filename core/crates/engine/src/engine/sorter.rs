@@ -17,6 +17,7 @@ impl Engine {
         let mut accumulators: Vec<ScoreAccumulator> = (0..candidates.len())
             .map(|_| ScoreAccumulator::new())
             .collect();
+        let total_weight: f64 = self.rankers.iter().map(|ranker| ranker.weight).sum();
 
         for configured_ranker in &self.rankers {
             let ConfiguredRanker { ranker, weight } = configured_ranker;
@@ -42,7 +43,9 @@ impl Engine {
         let mut ranked: Vec<_> = candidates
             .drain(..)
             .zip(accumulators)
-            .map(|(candidate, accumulator)| (candidate, accumulator.finish().unwrap_or(0.0)))
+            .map(|(candidate, accumulator)| {
+                (candidate, accumulator.finish(total_weight).unwrap_or(0.0))
+            })
             .collect();
         ranked.sort_by(|a, b| b.1.total_cmp(&a.1));
 

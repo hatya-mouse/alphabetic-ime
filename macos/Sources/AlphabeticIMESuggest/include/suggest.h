@@ -16,13 +16,13 @@ void alphabetic_ime_suggester_destroy(void *handle);
 /// @brief Suggests completions based on the given prefix and preceding words.
 /// @param handle The suggester handle.
 /// @param prefix The prefix string for which suggestions are to be generated.
-/// @param preceding_words_json A JSON string representing the preceding words
-/// context.
+/// @param context_json A JSON object containing precedingWords and
+/// sentenceStart.
 /// @param max_suggestions Maximum number of suggestions to return.
 /// @return A pointer to the suggested completions. The caller must free the
 /// returned string later using `alphabetic_ime_string_free`.
 char *alphabetic_ime_suggester_suggest(void *handle, const char *prefix,
-                                       const char *preceding_words_json,
+                                       const char *context_json,
                                        size_t max_suggestions);
 
 /// @brief Frees a string returned by alphabetic_ime_suggest.

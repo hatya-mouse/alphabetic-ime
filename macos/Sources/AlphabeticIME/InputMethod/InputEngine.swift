@@ -33,6 +33,7 @@ final class InputEngine {
     private var candidates: [Candidate] = []
 
     private var precedingWords: [String] = []
+    private var isSentenceStart = true
 
     var currentPrefix: String {
         lock.lock()
@@ -132,6 +133,7 @@ final class InputEngine {
             // Commit with the modified word
             reset()
             precedingWords.append(word)
+            isSentenceStart = false
             return .commit(word)
         case UInt16(kVK_Space):
             isSilenced = false
@@ -168,7 +170,12 @@ final class InputEngine {
             // If the key is not alphanumeric, reset the prefix and hide the candidate window
             let prefix = self.prefix
             reset()
-            clearPrecedingWords()
+            if characters.rangeOfCharacter(from: CharacterSet(charactersIn: ".!?。！？")) != nil {
+                clearPrecedingWords()
+            } else if !prefix.isEmpty {
+                precedingWords.append(prefix)
+                isSentenceStart = false
+            }
             return .escape(prefix + characters)
         }
     }
@@ -178,6 +185,10 @@ final class InputEngine {
         defer { lock.unlock() }
         let prefix = self.prefix
         reset()
+        if !prefix.isEmpty {
+            precedingWords.append(prefix)
+            isSentenceStart = false
+        }
         return prefix
     }
 
@@ -189,6 +200,7 @@ final class InputEngine {
 
     func clearPrecedingWords() {
         precedingWords.removeAll()
+        isSentenceStart = true
     }
 
     private func showCandidateAction() -> InputAction {
@@ -196,7 +208,12 @@ final class InputEngine {
             return .update(CandidateUpdate(prefix: "", candidates: []))
         }
 
-        candidates = (try? suggester.suggest(prefix: prefix, precedingWords: precedingWords)) ?? []
+        candidates =
+            (try? suggester.suggest(
+                prefix: prefix,
+                precedingWords: precedingWords,
+                sentenceStart: isSentenceStart
+            )) ?? []
         selectedIndex = 0
 
         let update = CandidateUpdate(prefix: prefix, candidates: candidates)

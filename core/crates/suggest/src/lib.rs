@@ -4,7 +4,7 @@ pub use engine::InputContext;
 
 use engine::{ConfiguredRanker, Engine, Provider};
 use providers::DictionaryProvider;
-use rankers::{CollocationRanker, FrequencyRanker, PrefixRanker};
+use rankers::{CollocationRanker, FrequencyRanker, NGramRanker, PrefixRanker};
 
 const WORD_LIST_US: &'static str = include_str!("../../../../data/generated/en_US.txt");
 const WORD_LIST_SUPPLEMENTARY: &'static str =
@@ -13,6 +13,7 @@ const OANC_WORD_FREQUENCIES: &str =
     include_str!("../../../../data/generated/oanc_wordfreq_written.csv");
 const OANC_WORD_COLLOCATIONS: &str =
     include_str!("../../../../data/generated/oanc_collocations.json");
+const OANC_NGRAMS: &[u8] = include_bytes!("../../../../data/generated/oanc_ngrams.bin");
 
 /// Suggester is a struct that provides suggestions based on a given word list.
 pub struct Suggester {
@@ -30,7 +31,8 @@ impl Suggester {
         let rankers: Vec<ConfiguredRanker> = vec![
             ConfiguredRanker::new(FrequencyRanker::new(OANC_WORD_FREQUENCIES)?, 2.0),
             ConfiguredRanker::new(CollocationRanker::new(OANC_WORD_COLLOCATIONS)?, 1.0),
-            ConfiguredRanker::new(PrefixRanker, 0.5),
+            ConfiguredRanker::new(NGramRanker::new(OANC_NGRAMS)?, 1.0),
+            ConfiguredRanker::new(PrefixRanker, 0.1),
         ];
 
         Ok(Self {
@@ -52,6 +54,7 @@ impl Suggester {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rankers::PrefixRanker;
 
     #[test]
     fn corpus_frequency_breaks_ties_between_prefix_completions() {
@@ -70,5 +73,21 @@ mod tests {
             engine.suggest(&InputContext::default(), "offi")[0],
             "office"
         );
+    }
+
+    #[test]
+    fn common_words_are_not_diluted_by_ranker_averaging() {
+        let suggester = Suggester::new().unwrap();
+        let bec = suggester.suggest_with_scores(&InputContext::default(), "bec");
+        assert_eq!(bec[0].0, "because", "{bec:?}");
+
+        let experien = suggester.suggest_with_scores(&InputContext::default(), "experien");
+        assert_eq!(experien[0].0, "experience", "{experien:?}");
+
+        let mut context = InputContext::default();
+        context.push_preceding_word("I".to_owned());
+        context.push_preceding_word("have".to_owned());
+        let experien = suggester.suggest_with_scores(&context, "experien");
+        assert_eq!(experien[0].0, "experience", "{experien:?}");
     }
 }

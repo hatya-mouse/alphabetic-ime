@@ -32,6 +32,10 @@ impl Ranker for CollocationRanker {
 
 impl CollocationRanker {
     fn score_candidate(&self, ctx: &InputContext, candidate: &Candidate) -> Option<f64> {
+        if ctx.sentence_start {
+            return None;
+        }
+
         let entries = self.collocations.get_entry(&candidate.word)?;
 
         let mut best_score: Option<f64> = None;

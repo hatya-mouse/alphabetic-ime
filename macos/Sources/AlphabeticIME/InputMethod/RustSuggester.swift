@@ -40,10 +40,14 @@ final class RustSuggester {
 
     func suggest(
         prefix: String,
-        precedingWords: [String] = []
+        precedingWords: [String] = [],
+        sentenceStart: Bool = true
     ) throws -> [Candidate] {
         let context = try JSONSerialization.data(
-            withJSONObject: precedingWords
+            withJSONObject: [
+                "precedingWords": precedingWords,
+                "sentenceStart": sentenceStart,
+            ]
         )
         guard let contextJSON = String(data: context, encoding: .utf8) else {
             throw NSError(domain: "Alphabetic IME", code: 3)

@@ -1,4 +1,5 @@
 use crate::{InputContext, Suggester};
+use anyhow::Context as _;
 use std::{
     ffi::{CStr, CString, c_char, c_void},
     panic::{AssertUnwindSafe, catch_unwind},
@@ -61,27 +62,51 @@ pub unsafe extern "C" fn alphabetic_ime_suggester_destroy(handle: *mut c_void) {
 ///
 /// # Safety
 /// `handle` must be a live handle returned by [`alphabetic_ime_suggester_create`].
-/// `prefix` and `preceding_words_json` must point to valid NUL-terminated UTF-8
+/// `prefix` and `context_json` must point to valid NUL-terminated UTF-8
 /// strings. Calls using the same handle must be serialized by the caller.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn alphabetic_ime_suggester_suggest(
     handle: *mut c_void,
     prefix: *const c_char,
-    preceding_words_json: *const c_char,
+    context_json: *const c_char,
     max_suggestions: usize,
 ) -> *mut c_char {
     let response = catch_unwind(AssertUnwindSafe(|| {
-        if handle.is_null() || prefix.is_null() || preceding_words_json.is_null() {
+        if handle.is_null() || prefix.is_null() || context_json.is_null() {
             anyhow::bail!("null argument passed to Rust suggester");
         }
 
         let prefix = unsafe { CStr::from_ptr(prefix) }
             .to_str()
             .map_err(anyhow::Error::from)?;
-        let preceding_words: Vec<String> =
-            serde_json::from_str(unsafe { CStr::from_ptr(preceding_words_json) }.to_str()?)?;
-        let mut context = InputContext::default();
-        context.preceding_words = preceding_words;
+        let context_json = unsafe { CStr::from_ptr(context_json) }.to_str()?;
+        let context_value: serde_json::Value = serde_json::from_str(context_json)?;
+        let context = match context_value {
+            array @ serde_json::Value::Array(_) => {
+                let preceding_words = serde_json::from_value(array)?;
+                let mut context = InputContext::default();
+                context.preceding_words = preceding_words;
+                context.sentence_start = context.preceding_words.is_empty();
+                context
+            }
+            serde_json::Value::Object(mut object) => {
+                let preceding_words = object
+                    .remove("precedingWords")
+                    .or_else(|| object.remove("preceding_words"))
+                    .context("input context is missing precedingWords")?;
+                let sentence_start = object
+                    .remove("sentenceStart")
+                    .or_else(|| object.remove("sentence_start"))
+                    .context("input context is missing sentenceStart")?;
+                InputContext {
+                    preceding_words: serde_json::from_value(preceding_words)?,
+                    sentence_start: sentence_start
+                        .as_bool()
+                        .context("sentenceStart must be a boolean")?,
+                }
+            }
+            _ => anyhow::bail!("input context must be an object or an array"),
+        };
 
         let suggester = unsafe { &*handle.cast::<FfiSuggester>() };
         let suggestions = suggester
@@ -133,7 +158,7 @@ mod tests {
     #[test]
     fn suggestions_respect_the_requested_limit() {
         let prefix = CString::new("apple").unwrap();
-        let context = CString::new("[]").unwrap();
+        let context = CString::new(r#"{"precedingWords":[],"sentenceStart":true}"#).unwrap();
         let mut create_error = ptr::null_mut();
         let handle = unsafe { alphabetic_ime_suggester_create(&mut create_error) };
         assert!(!handle.is_null());
@@ -141,12 +166,7 @@ mod tests {
 
         let count = |limit| {
             let response = unsafe {
-                alphabetic_ime_suggester_suggest(
-                    handle,
-                    prefix.as_ptr(),
-                    context.as_ptr(),
-                    limit,
-                )
+                alphabetic_ime_suggester_suggest(handle, prefix.as_ptr(), context.as_ptr(), limit)
             };
             assert!(!response.is_null());
             let json = unsafe { CStr::from_ptr(response) }.to_str().unwrap();
@@ -157,5 +177,23 @@ mod tests {
         assert_eq!(count(0), 0);
         assert_eq!(count(1), 1);
         unsafe { alphabetic_ime_suggester_destroy(handle) };
+    }
+
+    #[test]
+    fn accepts_the_legacy_preceding_words_array() {
+        let prefix = CString::new("apple").unwrap();
+        let context = CString::new(r#"["a"]"#).unwrap();
+        let mut create_error = ptr::null_mut();
+        let handle = unsafe { alphabetic_ime_suggester_create(&mut create_error) };
+        assert!(!handle.is_null());
+
+        let response = unsafe {
+            alphabetic_ime_suggester_suggest(handle, prefix.as_ptr(), context.as_ptr(), 1)
+        };
+        assert!(!response.is_null());
+        unsafe {
+            alphabetic_ime_string_free(response);
+            alphabetic_ime_suggester_destroy(handle);
+        }
     }
 }
