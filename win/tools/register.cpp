@@ -24,13 +24,25 @@ std::wstring GuidString(REFGUID guid) {
 }
 
 HRESULT RegisterComServer(const std::wstring &dllPath) {
-    const std::wstring keyPath = L"Software\\Classes\\CLSID\\" +
-                                 GuidString(CLSID_AlphabeticIme) +
-                                 L"\\InprocServer32";
+    const std::wstring classKeyPath =
+        L"Software\\Classes\\CLSID\\" + GuidString(CLSID_AlphabeticIme);
     HKEY key = nullptr;
     LONG status =
-        RegCreateKeyExW(HKEY_CURRENT_USER, keyPath.c_str(), 0, nullptr, 0,
+        RegCreateKeyExW(HKEY_CURRENT_USER, classKeyPath.c_str(), 0, nullptr, 0,
                         KEY_SET_VALUE, nullptr, &key, nullptr);
+    if (status != ERROR_SUCCESS)
+        return HRESULT_FROM_WIN32(status);
+    constexpr wchar_t description[] = L"Alphabetic IME";
+    status = RegSetValueExW(key, nullptr, 0, REG_SZ,
+                            reinterpret_cast<const BYTE *>(description),
+                            sizeof(description));
+    RegCloseKey(key);
+    if (status != ERROR_SUCCESS)
+        return HRESULT_FROM_WIN32(status);
+
+    const std::wstring serverKeyPath = classKeyPath + L"\\InprocServer32";
+    status = RegCreateKeyExW(HKEY_CURRENT_USER, serverKeyPath.c_str(), 0,
+                             nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr);
     if (status != ERROR_SUCCESS)
         return HRESULT_FROM_WIN32(status);
     status = RegSetValueExW(
