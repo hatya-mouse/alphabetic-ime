@@ -13,28 +13,30 @@ constexpr LANGID kLanguage = MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US);
 
 std::wstring GuidString(REFGUID guid) {
     wchar_t text[40] = {};
-    if (!StringFromGUID2(guid, text, ARRAYSIZE(text))) return {};
+    if (!StringFromGUID2(guid, text, ARRAYSIZE(text)))
+        return {};
     return text;
 }
 
-HRESULT RegisterComServer(const std::wstring& dllPath) {
-    const std::wstring keyPath =
-        L"Software\\Classes\\CLSID\\" + GuidString(CLSID_AlphabeticIme) +
-        L"\\InprocServer32";
+HRESULT RegisterComServer(const std::wstring &dllPath) {
+    const std::wstring keyPath = L"Software\\Classes\\CLSID\\" +
+                                 GuidString(CLSID_AlphabeticIme) +
+                                 L"\\InprocServer32";
     HKEY key = nullptr;
-    LONG status = RegCreateKeyExW(HKEY_CURRENT_USER, keyPath.c_str(), 0, nullptr,
-                                  0, KEY_SET_VALUE, nullptr, &key, nullptr);
-    if (status != ERROR_SUCCESS) return HRESULT_FROM_WIN32(status);
+    LONG status =
+        RegCreateKeyExW(HKEY_CURRENT_USER, keyPath.c_str(), 0, nullptr, 0,
+                        KEY_SET_VALUE, nullptr, &key, nullptr);
+    if (status != ERROR_SUCCESS)
+        return HRESULT_FROM_WIN32(status);
     status = RegSetValueExW(
         key, nullptr, 0, REG_SZ,
-        reinterpret_cast<const BYTE*>(dllPath.c_str()),
+        reinterpret_cast<const BYTE *>(dllPath.c_str()),
         static_cast<DWORD>((dllPath.size() + 1) * sizeof(wchar_t)));
     if (status == ERROR_SUCCESS) {
         constexpr wchar_t threadingModel[] = L"Apartment";
-        status = RegSetValueExW(
-            key, L"ThreadingModel", 0, REG_SZ,
-            reinterpret_cast<const BYTE*>(threadingModel),
-            sizeof(threadingModel));
+        status = RegSetValueExW(key, L"ThreadingModel", 0, REG_SZ,
+                                reinterpret_cast<const BYTE *>(threadingModel),
+                                sizeof(threadingModel));
     }
     RegCloseKey(key);
     return HRESULT_FROM_WIN32(status);
@@ -43,42 +45,46 @@ HRESULT RegisterComServer(const std::wstring& dllPath) {
 HRESULT UnregisterProfile();
 
 HRESULT RegisterProfile() {
-    ITfInputProcessorProfiles* profiles = nullptr;
-    HRESULT hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr,
-                                  CLSCTX_INPROC_SERVER,
-                                  IID_PPV_ARGS(&profiles));
-    if (FAILED(hr)) return hr;
+    ITfInputProcessorProfiles *profiles = nullptr;
+    HRESULT hr =
+        CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr,
+                         CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&profiles));
+    if (FAILED(hr))
+        return hr;
     hr = profiles->Register(CLSID_AlphabeticIme);
     if (FAILED(hr)) {
         profiles->Release();
         return hr;
     }
     constexpr wchar_t name[] = L"Alphabetic IME";
-    hr = profiles->AddLanguageProfile(
-        CLSID_AlphabeticIme, kLanguage, GUID_AlphabeticImeProfile, name,
-        ARRAYSIZE(name) - 1, nullptr, 0);
-    if (FAILED(hr)) profiles->Unregister(CLSID_AlphabeticIme);
+    hr = profiles->AddLanguageProfile(CLSID_AlphabeticIme, kLanguage,
+                                      GUID_AlphabeticImeProfile, name,
+                                      ARRAYSIZE(name) - 1, nullptr, 0);
+    if (FAILED(hr))
+        profiles->Unregister(CLSID_AlphabeticIme);
     profiles->Release();
-    if (FAILED(hr)) return hr;
+    if (FAILED(hr))
+        return hr;
 
-    ITfCategoryMgr* categories = nullptr;
+    ITfCategoryMgr *categories = nullptr;
     hr = CoCreateInstance(CLSID_TF_CategoryMgr, nullptr, CLSCTX_INPROC_SERVER,
-                         IID_PPV_ARGS(&categories));
+                          IID_PPV_ARGS(&categories));
     if (SUCCEEDED(hr)) {
         hr = categories->RegisterCategory(
             CLSID_AlphabeticIme, GUID_TFCAT_TIP_KEYBOARD, CLSID_AlphabeticIme);
         categories->Release();
     }
-    if (FAILED(hr)) UnregisterProfile();
+    if (FAILED(hr))
+        UnregisterProfile();
     return hr;
 }
 
 HRESULT UnregisterProfile() {
     HRESULT result = S_OK;
-    ITfCategoryMgr* categories = nullptr;
-    HRESULT hr = CoCreateInstance(CLSID_TF_CategoryMgr, nullptr,
-                                  CLSCTX_INPROC_SERVER,
-                                  IID_PPV_ARGS(&categories));
+    ITfCategoryMgr *categories = nullptr;
+    HRESULT hr =
+        CoCreateInstance(CLSID_TF_CategoryMgr, nullptr, CLSCTX_INPROC_SERVER,
+                         IID_PPV_ARGS(&categories));
     if (SUCCEEDED(hr)) {
         result = categories->UnregisterCategory(
             CLSID_AlphabeticIme, GUID_TFCAT_TIP_KEYBOARD, CLSID_AlphabeticIme);
@@ -87,15 +93,18 @@ HRESULT UnregisterProfile() {
         result = hr;
     }
 
-    ITfInputProcessorProfiles* profiles = nullptr;
+    ITfInputProcessorProfiles *profiles = nullptr;
     hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr,
                           CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&profiles));
-    if (FAILED(hr)) return FAILED(result) ? result : hr;
+    if (FAILED(hr))
+        return FAILED(result) ? result : hr;
     hr = profiles->RemoveLanguageProfile(CLSID_AlphabeticIme, kLanguage,
                                          GUID_AlphabeticImeProfile);
-    if (FAILED(hr) && SUCCEEDED(result)) result = hr;
+    if (FAILED(hr) && SUCCEEDED(result))
+        result = hr;
     hr = profiles->Unregister(CLSID_AlphabeticIme);
-    if (FAILED(hr) && SUCCEEDED(result)) result = hr;
+    if (FAILED(hr) && SUCCEEDED(result))
+        result = hr;
     profiles->Release();
     return result;
 }
@@ -107,14 +116,14 @@ HRESULT UnregisterComServer() {
     return status == ERROR_FILE_NOT_FOUND ? S_OK : HRESULT_FROM_WIN32(status);
 }
 
-void PrintError(const wchar_t* operation, HRESULT hr) {
+void PrintError(const wchar_t *operation, HRESULT hr) {
     std::wcerr << operation << L" failed (HRESULT 0x" << std::hex
                << static_cast<unsigned long>(hr) << L")\n";
 }
 
-}  // namespace
+} // namespace
 
-int wmain(int argc, wchar_t** argv) {
+int wmain(int argc, wchar_t **argv) {
     if (argc < 2 || (std::wstring(argv[1]) == L"install" && argc != 3) ||
         (std::wstring(argv[1]) != L"install" &&
          std::wstring(argv[1]) != L"uninstall")) {
@@ -132,14 +141,17 @@ int wmain(int argc, wchar_t** argv) {
     HRESULT hr = S_OK;
     if (std::wstring(argv[1]) == L"install") {
         std::error_code pathError;
-        const auto dllPath = std::filesystem::absolute(argv[2], pathError).wstring();
-        if (pathError || !std::filesystem::is_regular_file(dllPath, pathError)) {
+        const auto dllPath =
+            std::filesystem::absolute(argv[2], pathError).wstring();
+        if (pathError ||
+            !std::filesystem::is_regular_file(dllPath, pathError)) {
             std::wcerr << L"IME DLL does not exist: " << dllPath << L"\n";
             CoUninitialize();
             return 2;
         }
         hr = RegisterComServer(dllPath);
-        if (SUCCEEDED(hr)) hr = RegisterProfile();
+        if (SUCCEEDED(hr))
+            hr = RegisterProfile();
         if (FAILED(hr)) {
             UnregisterProfile();
             UnregisterComServer();
@@ -147,7 +159,8 @@ int wmain(int argc, wchar_t** argv) {
     } else {
         hr = UnregisterProfile();
         const HRESULT registryResult = UnregisterComServer();
-        if (SUCCEEDED(hr)) hr = registryResult;
+        if (SUCCEEDED(hr))
+            hr = registryResult;
     }
 
     CoUninitialize();

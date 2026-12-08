@@ -14,13 +14,14 @@ public:
     ClassFactory() : references_(1) { InterlockedIncrement(&g_objectCount); }
     ~ClassFactory() { InterlockedDecrement(&g_objectCount); }
 
-    HRESULT QueryInterface(REFIID iid, void** object) override {
-        if (!object) return E_POINTER;
+    HRESULT QueryInterface(REFIID iid, void **object) override {
+        if (!object)
+            return E_POINTER;
         *object = nullptr;
         if (iid != IID_IUnknown && iid != IID_IClassFactory) {
             return E_NOINTERFACE;
         }
-        *object = static_cast<IClassFactory*>(this);
+        *object = static_cast<IClassFactory *>(this);
         AddRef();
         return S_OK;
     }
@@ -28,12 +29,15 @@ public:
     ULONG AddRef() override { return InterlockedIncrement(&references_); }
     ULONG Release() override {
         const ULONG count = InterlockedDecrement(&references_);
-        if (count == 0) delete this;
+        if (count == 0)
+            delete this;
         return count;
     }
 
-    HRESULT CreateInstance(IUnknown* outer, REFIID iid, void** object) override {
-        if (outer) return CLASS_E_NOAGGREGATION;
+    HRESULT CreateInstance(IUnknown *outer, REFIID iid,
+                           void **object) override {
+        if (outer)
+            return CLASS_E_NOAGGREGATION;
         return InputProcessor::Create(iid, object);
     }
 
@@ -50,7 +54,7 @@ private:
     volatile LONG references_;
 };
 
-}  // namespace
+} // namespace
 
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
@@ -61,10 +65,12 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID) {
 }
 
 extern "C" __declspec(dllexport) HRESULT __stdcall
-DllGetClassObject(REFCLSID classId, REFIID iid, void** object) {
-    if (classId != CLSID_AlphabeticIme) return CLASS_E_CLASSNOTAVAILABLE;
-    auto* factory = new (std::nothrow) ClassFactory();
-    if (!factory) return E_OUTOFMEMORY;
+DllGetClassObject(REFCLSID classId, REFIID iid, void **object) {
+    if (classId != CLSID_AlphabeticIme)
+        return CLASS_E_CLASSNOTAVAILABLE;
+    auto *factory = new (std::nothrow) ClassFactory();
+    if (!factory)
+        return E_OUTOFMEMORY;
     const HRESULT hr = factory->QueryInterface(iid, object);
     factory->Release();
     return hr;
