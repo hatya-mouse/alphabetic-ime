@@ -11,6 +11,11 @@ namespace {
 
 constexpr LANGID kLanguage = MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US);
 
+void PrintError(const wchar_t *operation, HRESULT hr) {
+    std::wcerr << operation << L" failed (HRESULT 0x" << std::hex
+               << static_cast<unsigned long>(hr) << L")\n";
+}
+
 std::wstring GuidString(REFGUID guid) {
     wchar_t text[40] = {};
     if (!StringFromGUID2(guid, text, ARRAYSIZE(text)))
@@ -42,21 +47,24 @@ HRESULT RegisterComServer(const std::wstring &dllPath) {
     return HRESULT_FROM_WIN32(status);
 }
 
-HRESULT UnregisterProfile();
+HRESULT UnregisterProfile(const wchar_t **failedStep = nullptr);
 
-HRESULT RegisterProfile() {
+HRESULT RegisterProfile(const wchar_t **failedStep) {
     ITfInputProcessorProfiles *profiles = nullptr;
+    *failedStep = L"Create TSF profile manager";
     HRESULT hr =
         CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr,
                          CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&profiles));
     if (FAILED(hr))
         return hr;
+    *failedStep = L"Register text service with TSF";
     hr = profiles->Register(CLSID_AlphabeticIme);
     if (FAILED(hr)) {
         profiles->Release();
         return hr;
     }
     constexpr wchar_t name[] = L"Alphabetic IME";
+    *failedStep = L"Add en-US language profile";
     hr = profiles->AddLanguageProfile(CLSID_AlphabeticIme, kLanguage,
                                       GUID_AlphabeticImeProfile, name,
                                       ARRAYSIZE(name) - 1, nullptr, 0, 0);
@@ -67,25 +75,33 @@ HRESULT RegisterProfile() {
         return hr;
 
     ITfCategoryMgr *categories = nullptr;
+    *failedStep = L"Create TSF category manager";
     hr = CoCreateInstance(CLSID_TF_CategoryMgr, nullptr, CLSCTX_INPROC_SERVER,
                           IID_PPV_ARGS(&categories));
     if (SUCCEEDED(hr)) {
+        *failedStep = L"Register keyboard text-service category";
         hr = categories->RegisterCategory(
             CLSID_AlphabeticIme, GUID_TFCAT_TIP_KEYBOARD, CLSID_AlphabeticIme);
         categories->Release();
     }
     if (FAILED(hr))
         UnregisterProfile();
+    else
+        *failedStep = nullptr;
     return hr;
 }
 
-HRESULT UnregisterProfile() {
+HRESULT UnregisterProfile(const wchar_t **failedStep) {
     HRESULT result = S_OK;
     ITfCategoryMgr *categories = nullptr;
+    if (failedStep)
+        *failedStep = L"Create TSF category manager for removal";
     HRESULT hr =
         CoCreateInstance(CLSID_TF_CategoryMgr, nullptr, CLSCTX_INPROC_SERVER,
                          IID_PPV_ARGS(&categories));
     if (SUCCEEDED(hr)) {
+        if (failedStep)
+            *failedStep = L"Unregister keyboard text-service category";
         result = categories->UnregisterCategory(
             CLSID_AlphabeticIme, GUID_TFCAT_TIP_KEYBOARD, CLSID_AlphabeticIme);
         categories->Release();
@@ -94,18 +110,26 @@ HRESULT UnregisterProfile() {
     }
 
     ITfInputProcessorProfiles *profiles = nullptr;
+    if (SUCCEEDED(result) && failedStep)
+        *failedStep = L"Create TSF profile manager for removal";
     hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr,
                           CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&profiles));
     if (FAILED(hr))
         return FAILED(result) ? result : hr;
+    if (SUCCEEDED(result) && failedStep)
+        *failedStep = L"Remove en-US language profile";
     hr = profiles->RemoveLanguageProfile(CLSID_AlphabeticIme, kLanguage,
                                          GUID_AlphabeticImeProfile);
     if (FAILED(hr) && SUCCEEDED(result))
         result = hr;
+    if (SUCCEEDED(result) && failedStep)
+        *failedStep = L"Unregister text service from TSF";
     hr = profiles->Unregister(CLSID_AlphabeticIme);
     if (FAILED(hr) && SUCCEEDED(result))
         result = hr;
     profiles->Release();
+    if (SUCCEEDED(result) && failedStep)
+        *failedStep = nullptr;
     return result;
 }
 
@@ -114,11 +138,6 @@ HRESULT UnregisterComServer() {
         L"Software\\Classes\\CLSID\\" + GuidString(CLSID_AlphabeticIme);
     const LONG status = RegDeleteTreeW(HKEY_CURRENT_USER, keyPath.c_str());
     return status == ERROR_FILE_NOT_FOUND ? S_OK : HRESULT_FROM_WIN32(status);
-}
-
-void PrintError(const wchar_t *operation, HRESULT hr) {
-    std::wcerr << operation << L" failed (HRESULT 0x" << std::hex
-               << static_cast<unsigned long>(hr) << L")\n";
 }
 
 } // namespace
@@ -139,6 +158,7 @@ int wmain(int argc, wchar_t **argv) {
     }
 
     HRESULT hr = S_OK;
+    const wchar_t *failedStep = nullptr;
     if (std::wstring(argv[1]) == L"install") {
         std::error_code pathError;
         const auto dllPath =
@@ -149,23 +169,27 @@ int wmain(int argc, wchar_t **argv) {
             CoUninitialize();
             return 2;
         }
+        failedStep = L"Register COM server";
         hr = RegisterComServer(dllPath);
         if (SUCCEEDED(hr))
-            hr = RegisterProfile();
+            hr = RegisterProfile(&failedStep);
         if (FAILED(hr)) {
             UnregisterProfile();
             UnregisterComServer();
         }
     } else {
-        hr = UnregisterProfile();
+        hr = UnregisterProfile(&failedStep);
         const HRESULT registryResult = UnregisterComServer();
-        if (SUCCEEDED(hr))
+        if (SUCCEEDED(hr)) {
             hr = registryResult;
+            if (FAILED(hr))
+                failedStep = L"Remove COM server registration";
+        }
     }
 
     CoUninitialize();
     if (FAILED(hr)) {
-        PrintError(L"TSF registration", hr);
+        PrintError(failedStep ? failedStep : L"TSF registration", hr);
         return 1;
     }
     std::wcout << L"TSF profile " << argv[1] << L" succeeded.\n";
